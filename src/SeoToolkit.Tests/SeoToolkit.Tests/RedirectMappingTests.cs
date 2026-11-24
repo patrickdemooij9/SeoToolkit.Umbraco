@@ -1,4 +1,4 @@
-using Moq;
+﻿using Moq;
 using SeoToolkit.Umbraco.Redirects.Core.Models.Business;
 using SeoToolkit.Umbraco.Redirects.Core.Models.Database;
 using SeoToolkit.Umbraco.Redirects.Core.Models.ViewModels;
@@ -168,10 +168,10 @@ namespace SeoToolkit.Tests
             return new RedirectsRepository(Mock.Of<IScopeProvider>(),
                 contextFactory.Object,
                 localizationService.Object,
-                AppCaches.Disabled,
                 null!,
                 Mock.Of<ILanguageService>(),
-                documentNavigationQueryService.Object);
+                documentNavigationQueryService.Object,
+                null!);
         }
     }
 }
