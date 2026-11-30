@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using SeoToolkit.Umbraco.Common.Core.Caching;
 using SeoToolkit.Umbraco.MetaFields.Core.Caching;
 using SeoToolkit.Umbraco.MetaFields.Core.Constants;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.SchemaEntry.Business;
@@ -39,8 +40,8 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Services.SchemaEntryService
             // references a deleted entry queries the database on every render.
             return _appCaches.RuntimeCache.GetCacheItem(
                 $"{CacheConstants.SchemaEntry}{id}",
-                () => new CachedSchemaEntry(_repository.GetById(id)),
-                CacheDuration)?.Entry;
+                () => new CachedEntry<SchemaEntryDto>(_repository.GetById(id)),
+                CacheDuration)?.Value;
         }
 
         public IEnumerable<SchemaEntryDto> GetByIds(IEnumerable<Guid> ids)
@@ -75,7 +76,5 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Services.SchemaEntryService
         {
             _distributedCache.RefreshAll(SchemaEntryCacheRefresher.CacheGuid);
         }
-
-        private sealed record CachedSchemaEntry(SchemaEntryDto Entry);
     }
 }
