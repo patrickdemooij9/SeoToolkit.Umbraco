@@ -18,8 +18,9 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Common.Api
 
         public object GetData(IPublishedContent content)
         {
+            // Returns null when meta fields are not enabled for the content's document type.
             var model = _metaFieldsService.Get(content, true);
-            return model.Fields.ToDictionary(it => it.Key.Alias, it => it.Value);
+            return model?.Fields.ToDictionary(it => it.Key.Alias, it => it.Value);
         }
     }
 }
