@@ -1,4 +1,6 @@
 ﻿using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SeoToolkit.Umbraco.Common.Core.Collections;
@@ -56,6 +58,13 @@ namespace SeoToolkit.Umbraco.Common.Core.Composers
             if (settings?.EnableDeliveryApiSupport is true)
             {
                 builder.Services.AddSingleton<IApiContentResponseBuilder, SeoToolkitResponseBuilder>();
+
+                // PostConfigure so this runs after Umbraco (or the site) has set the Delivery API type resolver.
+                builder.Services.PostConfigure<JsonOptions>(global::Umbraco.Cms.Core.Constants.JsonOptionsNames.DeliveryApi, options =>
+                {
+                    options.JsonSerializerOptions.TypeInfoResolver = options.JsonSerializerOptions.TypeInfoResolver?
+                        .WithAddedModifier(SeoToolkitDeliveryApiJsonTypeModifier.Modify);
+                });
             }
 
             builder.WithCollectionBuilder<SeoTreeSectionCollectionBuilder>()
