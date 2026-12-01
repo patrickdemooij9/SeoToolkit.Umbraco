@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging.Abstractions;
+﻿using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using SeoToolkit.Umbraco.Common.Core.Services.SettingsService;
 using SeoToolkit.Umbraco.Sitemap.Core.Collections;
@@ -21,11 +21,21 @@ namespace SeoToolkit.Tests
         private static readonly XNamespace Ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
 
         private SitemapConfig _settings = null!;
+        private string? _cacheOrigin;
+        private string? _requestOrigin;
 
         [SetUp]
         public void SetUp()
         {
             _settings = new SitemapConfig { MaxUrlsPerSitemap = 2, CacheDurationInMinutes = 0, ShowAlternatePages = false };
+            SetOrigin("https://example.com");
+        }
+
+        //The origin Umbraco builds URLs from, and the cache origin the resolver accepts for it.
+        private void SetOrigin(string origin)
+        {
+            _requestOrigin = origin;
+            _cacheOrigin = origin;
         }
 
         [Test]
@@ -231,6 +241,47 @@ namespace SeoToolkit.Tests
         }
 
         [Test]
+        public void GetParts_WithDifferentOrigins_CachesEachOriginSeparately()
+        {
+            // Umbraco builds absolute URLs from the request host, so a cached sitemap may only be served on the origin it was made on.
+            var provider = new OriginProvider(() => _requestOrigin) { CacheDuration = TimeSpan.FromMinutes(10) };
+            var generator = CreateGenerator(CreateRuntimeCache(), provider);
+
+            SetOrigin("https://example.com");
+            var first = generator.GetParts(CreateOptions());
+            SetOrigin("https://www.example.com");
+            var second = generator.GetParts(CreateOptions());
+            SetOrigin("https://example.com");
+            var third = generator.GetParts(CreateOptions());
+
+            Assert.That(provider.CallCount, Is.EqualTo(2));
+            Assert.That(first[0].Items[0].Url, Is.EqualTo("https://example.com/page"));
+            Assert.That(second[0].Items[0].Url, Is.EqualTo("https://www.example.com/page"));
+            Assert.That(third[0].Items[0].Url, Is.EqualTo("https://example.com/page"));
+        }
+
+        [Test]
+        public void GetParts_OnUnknownOrigin_DoesNotUseOrFillCache()
+        {
+            var provider = new OriginProvider(() => _requestOrigin) { CacheDuration = TimeSpan.FromMinutes(10) };
+            var generator = CreateGenerator(CreateRuntimeCache(), provider);
+
+            // An unknown host (for example a forged Host header) must not end up in the cache...
+            _requestOrigin = "https://attacker.example";
+            _cacheOrigin = null;
+            var poisoned = generator.GetParts(CreateOptions());
+            generator.GetParts(CreateOptions());
+
+            // ...so the next request on the real host gets its own URLs.
+            SetOrigin("https://example.com");
+            var clean = generator.GetParts(CreateOptions());
+
+            Assert.That(provider.CallCount, Is.EqualTo(3));
+            Assert.That(poisoned[0].Items[0].Url, Is.EqualTo("https://attacker.example/page"));
+            Assert.That(clean[0].Items[0].Url, Is.EqualTo("https://example.com/page"));
+        }
+
+        [Test]
         public void LegacyCollection_IsNotCachedByDefault()
         {
             Assert.That(((ISitemapCollectionProvider)new LegacyProvider()).CacheDuration, Is.Null);
@@ -255,11 +306,14 @@ namespace SeoToolkit.Tests
         {
             var settingsService = new Mock<ISettingsService<SitemapConfig>>();
             settingsService.Setup(it => it.GetSettings()).Returns(_settings);
+            var cacheOriginResolver = new Mock<ISitemapCacheOriginResolver>();
+            cacheOriginResolver.Setup(it => it.GetCacheOrigin()).Returns(() => _cacheOrigin);
 
             return new SitemapGenerator(settingsService.Object,
                 new Mock<IVariationContextAccessor>().Object,
                 new SitemapCollectionProviderCollection(() => providers),
                 appCaches,
+                cacheOriginResolver.Object,
                 NullLogger<SitemapGenerator>.Instance);
         }
 
@@ -293,6 +347,27 @@ namespace SeoToolkit.Tests
                 CallCount++;
                 LastContext = context;
                 return Items;
+            }
+        }
+
+        //Returns URLs on the origin that Umbraco would use for the current request.
+        private class OriginProvider : ISitemapCollectionProvider
+        {
+            private readonly Func<string?> _getOrigin;
+
+            public string Alias => "pages";
+            public TimeSpan? CacheDuration { get; set; }
+            public int CallCount { get; private set; }
+
+            public OriginProvider(Func<string?> getOrigin)
+            {
+                _getOrigin = getOrigin;
+            }
+
+            public IEnumerable<SitemapNodeItem> GetItems(SitemapCollectionContext context)
+            {
+                CallCount++;
+                return new[] { new SitemapNodeItem($"{_getOrigin()}/page") };
             }
         }
 
