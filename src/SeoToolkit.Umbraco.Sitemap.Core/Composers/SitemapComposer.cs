@@ -47,6 +47,7 @@ namespace SeoToolkit.Umbraco.Sitemap.Core.Composers
 
             builder.Services.AddScoped<ISitemapGenerator, SitemapGenerator>();
             builder.Services.AddScoped<ISitemapIndexGenerator, SitemapIndexGenerator>();
+            builder.Services.AddUnique<ISitemapCacheOriginResolver, SitemapCacheOriginResolver>();
             builder.Services.AddUnique<ISitemapService, SitemapService>();
             builder.Services.AddUnique<ISitemapPageTypeRepository, SitemapPageTypeRepository>();
             builder.Services.AddUnique<ISitemapContentRepository, SitemapContentRepository>();
