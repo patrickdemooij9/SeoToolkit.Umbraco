@@ -145,10 +145,11 @@ export default class MetaFieldsContentContext
       }
 
       this.#repository.get(node, variant).then((resp) => {
-        const data = resp.data;
-        if (data.seoEnabled === false) return;
+        // tryExecute never throws; a failed request comes back without data.
+        const data = resp?.data;
+        if (!data || data.seoEnabled === false) return;
 
-        this.#getVariant(variant).model.update(resp.data);
+        this.#getVariant(variant).model.update(data);
       });
     });
   }
