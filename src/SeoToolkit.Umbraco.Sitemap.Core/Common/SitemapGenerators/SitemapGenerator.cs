@@ -23,6 +23,7 @@ namespace SeoToolkit.Umbraco.Sitemap.Core.Common.SitemapGenerators
         private readonly IVariationContextAccessor _variationContextAccessor;
         private readonly SitemapCollectionProviderCollection _sitemapCollectionProviders;
         private readonly AppCaches _appCaches;
+        private readonly ISitemapCacheOriginResolver _cacheOriginResolver;
         private readonly ILogger<SitemapGenerator> _logger;
 
         private XNamespace _namespace => XNamespace.Get("http://www.sitemaps.org/schemas/sitemap/0.9");
@@ -32,12 +33,14 @@ namespace SeoToolkit.Umbraco.Sitemap.Core.Common.SitemapGenerators
             IVariationContextAccessor variationContextAccessor,
             SitemapCollectionProviderCollection sitemapCollectionProviders,
             AppCaches appCaches,
+            ISitemapCacheOriginResolver cacheOriginResolver,
             ILogger<SitemapGenerator> logger)
         {
             _variationContextAccessor = variationContextAccessor;
             _settings = settingsService.GetSettings();
             _sitemapCollectionProviders = sitemapCollectionProviders;
             _appCaches = appCaches;
+            _cacheOriginResolver = cacheOriginResolver;
             _logger = logger;
         }
 
@@ -144,7 +147,14 @@ namespace SeoToolkit.Umbraco.Sitemap.Core.Common.SitemapGenerators
             if (cacheDuration is null || cacheDuration <= TimeSpan.Zero)
                 return Load();
 
-            var cacheKey = $"{SitemapCacheConstants.ItemsCacheKeyPrefix}{provider.Alias}_{context.RootNode?.Key.ToString() ?? "root"}_{context.Domain?.Id.ToString() ?? "none"}_{context.Culture}_{context.BaseUrl}";
+            // Umbraco builds absolute URLs from the scheme and host of the current request, so the items are only valid for
+            // the origin they were generated on. Unknown origins (for example a forged Host header) are never cached, otherwise
+            // the first request could decide the host of every URL in the sitemap for everyone else.
+            var origin = _cacheOriginResolver.GetCacheOrigin();
+            if (origin is null)
+                return Load();
+
+            var cacheKey = $"{SitemapCacheConstants.ItemsCacheKeyPrefix}{provider.Alias}_{origin}_{context.RootNode?.Key.ToString() ?? "root"}_{context.Domain?.Id.ToString() ?? "none"}_{context.Culture}_{context.BaseUrl}";
             return _appCaches.RuntimeCache.GetCacheItem(cacheKey, Load, cacheDuration) ?? Array.Empty<SitemapNodeItem>();
         }
 
