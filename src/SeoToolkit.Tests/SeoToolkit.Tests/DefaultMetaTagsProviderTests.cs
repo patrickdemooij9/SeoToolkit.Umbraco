@@ -1,7 +1,12 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using SeoToolkit.Umbraco.Common.Core.Helpers;
+using SeoToolkit.Umbraco.Common.Core.Models.Config;
+using SeoToolkit.Umbraco.Common.Core.Repositories.SeoSettingsRepository;
 using SeoToolkit.Umbraco.Common.Core.Services.SeoSettingsService;
+using SeoToolkit.Umbraco.Common.Core.Services.SettingsService;
+using Umbraco.Cms.Core.Cache;
+using Umbraco.Cms.Core.Sync;
 using SeoToolkit.Umbraco.MetaFields.Core.Collections;
 using SeoToolkit.Umbraco.MetaFields.Core.Common.Converters.SeoValueConverters;
 using SeoToolkit.Umbraco.MetaFields.Core.Constants;
@@ -71,19 +76,44 @@ namespace SeoToolkit.Tests
             Assert.That(metaTags.GetValue<string>(SeoFieldAliasConstants.MetaDescription), Is.EqualTo(LongDescription));
         }
 
+        [Test]
+        public void Get_ReturnsNull_WhenDocumentTypeNoLongerExists()
+        {
+            // The published cache can still return content whose document type was just deleted,
+            // for example while the backoffice editor is open. SEO is then treated as disabled.
+            var seoSettingsService = new SeoSettingsService(
+                Mock.Of<IContentTypeService>(),
+                Mock.Of<ISeoSettingsRepository>(),
+                AppCaches.NoCache,
+                new DistributedCache(Mock.Of<IServerMessenger>(), new CacheRefresherCollection(() => Array.Empty<ICacheRefresher>())),
+                Mock.Of<ISettingsService<GlobalConfig>>(),
+                Mock.Of<IEventAggregator>());
+            var provider = CreateProvider(contentTypeService: Mock.Of<IContentTypeService>(), seoSettingsService: seoSettingsService);
+
+            Assert.That(provider.Get(CreateContent(), true), Is.Null);
+        }
+
         private void EnableTruncateFallbackValue()
         {
             _descriptionField.Suggestions.OfType<SeoFieldMaxLengthSuggestion>().First().TruncateFallbackValue = true;
         }
 
-        private DefaultMetaTagsProvider CreateProvider()
+        private DefaultMetaTagsProvider CreateProvider(IContentTypeService? contentTypeService = null, ISeoSettingsService? seoSettingsService = null)
         {
             var contentType = new Mock<IContentType>();
-            var contentTypeService = new Mock<IContentTypeService>();
-            contentTypeService.Setup(s => s.Get(_contentTypeKey)).Returns(contentType.Object);
+            if (contentTypeService is null)
+            {
+                var contentTypeServiceMock = new Mock<IContentTypeService>();
+                contentTypeServiceMock.Setup(s => s.Get(_contentTypeKey)).Returns(contentType.Object);
+                contentTypeService = contentTypeServiceMock.Object;
+            }
 
-            var seoSettingsService = new Mock<ISeoSettingsService>();
-            seoSettingsService.Setup(s => s.IsEnabled(contentType.Object)).Returns(true);
+            if (seoSettingsService is null)
+            {
+                var seoSettingsServiceMock = new Mock<ISeoSettingsService>();
+                seoSettingsServiceMock.Setup(s => s.IsEnabled(contentType.Object)).Returns(true);
+                seoSettingsService = seoSettingsServiceMock.Object;
+            }
 
             var settings = new DocumentTypeSettingsDto();
             settings.Fields[_descriptionField] = new DocumentTypeValueDto { Value = LongDescription };
@@ -102,8 +132,8 @@ namespace SeoToolkit.Tests
                 converters,
                 NullLogger<DefaultMetaTagsProvider>.Instance,
                 Mock.Of<IProfiler>(),
-                seoSettingsService.Object,
-                contentTypeService.Object,
+                seoSettingsService,
+                contentTypeService,
                 Mock.Of<IEventAggregator>());
         }
 
