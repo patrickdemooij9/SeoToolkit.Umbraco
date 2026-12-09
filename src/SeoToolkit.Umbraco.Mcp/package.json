@@ -1,0 +1,60 @@
+{
+  "name": "seotoolkit-umbraco-mcp",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MCP server exposing SeoToolkit (redirects, robots.txt, meta fields, site audit, 404) to AI assistants",
+  "main": "dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./collections": "./dist/collections.js",
+    "./tool-types": {
+      "types": "./dist/tool-types.d.ts"
+    }
+  },
+  "bin": {
+    "seotoolkit-umbraco-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "tsup --config tsup.config.ts",
+    "postbuild": "umbraco-mcp-generate-types",
+    "compile": "tsc --noEmit",
+    "watch": "tsup --config tsup.config.ts --watch",
+    "generate": "orval --config orval.config.ts",
+    "inspect": "npx @modelcontextprotocol/inspector node dist/index.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --testPathPatterns=__tests__ --runInBand",
+    "spec:fetch": "node scripts/fetch-spec.mjs"
+  },
+  "engines": {
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "Umbraco",
+    "MCP",
+    "Model Context Protocol"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "@umbraco-cms/mcp-server-sdk": "1.1.2",
+    "dotenv": "^17.4.2",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@jest/types": "^29.6.3",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.1.2",
+    "jest": "^30.4.2",
+    "msw": "^2.14.6",
+    "orval": "^8.19.0",
+    "rimraf": "^6.1.3",
+    "ts-jest": "^29.4.11",
+    "ts-node": "^10.9.2",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.3"
+  }
+}

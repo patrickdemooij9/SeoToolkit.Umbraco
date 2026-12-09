@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "seotoolkit": {
+      "command": "node",
+      "args": ["./dist/index.js", "--env", ".env"]
+    }
+  }
+}

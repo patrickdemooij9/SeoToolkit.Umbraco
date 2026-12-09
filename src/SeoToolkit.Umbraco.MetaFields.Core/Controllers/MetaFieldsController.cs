@@ -7,6 +7,7 @@ using SeoToolkit.Umbraco.MetaFields.Core.Collections;
 using SeoToolkit.Umbraco.MetaFields.Core.Common.Converters.SeoValueConverters;
 using SeoToolkit.Umbraco.MetaFields.Core.Common.SeoFieldPreviewers;
 using SeoToolkit.Umbraco.MetaFields.Core.Config.Models;
+using SeoToolkit.Umbraco.MetaFields.Core.Helpers;
 using SeoToolkit.Umbraco.MetaFields.Core.Interfaces.SeoField;
 using SeoToolkit.Umbraco.MetaFields.Core.Interfaces.Services;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.MetaFieldsValue.ViewModels;
@@ -94,7 +95,6 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Controllers
                         ? key.EditEditor.ValueConverter.ConvertObjectToEditorValue(key.EditEditor.ValueConverter.ConvertDatabaseToObject(userValues[key.Alias]))
                         : null;
 
-                    var humanReadableValue = value is string[] ? string.Join(", ", value as string[]) : value;
                     var suggestions = Array.Empty<SeoSuggestionViewModel>();
                     if (key is ISeoFieldHasSuggestions seoFieldSuggestions)
                     {
@@ -115,7 +115,7 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Controllers
                         Description = key.Description,
                         GroupAlias = key.GroupAlias,
                         Suggestions = suggestions,
-                        Value = humanReadableValue?.ToString(),
+                        Value = MetaFieldValueHelper.ToDisplayValue(value),
                         AllowFallback = key.AllowDocumentTypeFallback,
                         UserValue = userValue,
                         EditView = key.EditEditor.View,
