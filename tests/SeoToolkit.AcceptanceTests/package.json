@@ -14,7 +14,7 @@
   "devDependencies": {
     "@playwright/test": "1.56.1",
     "@types/node": "^20.19.0",
-    "@umbraco-cms/acceptance-test-helpers": "~17.3.0",
+    "@umbraco-cms/acceptance-test-helpers": "~19.0.0",
     "dotenv": "^16.4.5",
     "typescript": "^5.5.4"
   }
