@@ -4,7 +4,7 @@ This document provides high-signal context for AI agents working in this reposit
 
 ## 1) Repository purpose
 
-SeoToolkit is a modular SEO toolkit for Umbraco (v9–17 package line; current code targets Umbraco 17 + .NET 10), with features such as:
+SeoToolkit is a modular SEO toolkit for Umbraco (v9–17 package line; current code targets Umbraco 19 + .NET 11), with features such as:
 
 - Meta fields
 - Sitemap

@@ -30,7 +30,7 @@
     "vite": "^6.3.5"
   },
   "devDependencies": {
-    "@umbraco-cms/backoffice": "18.0.0",
+    "@umbraco-cms/backoffice": "19.0.0",
     "eslint-plugin-lit": "^1.15.0",
     "typescript": "^5.5.3",
     "vite": "^5.4.1"

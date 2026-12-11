@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Product>SeoToolkit AI Integration</Product>
     <PackageId>SeoToolkit.Umbraco.AI.Integration</PackageId>
     <Title>SeoToolkit AI Integration</Title>
@@ -17,7 +17,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Umbraco.AI" Version="[18.0.0,18.999)" />
+    <PackageReference Include="Umbraco.AI" Version="[19.0.0,19.999)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -25,8 +25,13 @@ export class SeoEnabledCondition
     super(host, args);
 
     this.consumeContext(UMB_DOCUMENT_WORKSPACE_CONTEXT, (context) => {
+      if (!context) {
+        this.permitted = false;
+        return;
+      }
       this.observe(context?.contentTypeUnique, (value) => {
         if (!value) {
+          this.permitted = false;
           return;
         }
 

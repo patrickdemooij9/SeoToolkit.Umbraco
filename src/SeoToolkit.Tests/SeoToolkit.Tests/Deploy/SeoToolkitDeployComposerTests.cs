@@ -5,6 +5,7 @@ using System.Reflection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Moq;
 using NUnit.Framework;
 using SeoToolkit.Umbraco.Deploy;
@@ -13,6 +14,7 @@ using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Cms.Core.Events;
+using Umbraco.Deploy.Infrastructure;
 
 namespace SeoToolkit.Tests.Deploy
 {
@@ -30,14 +32,51 @@ namespace SeoToolkit.Tests.Deploy
         }
 
         [Test]
-        public void Compose_WithUmbracoDeploy_RegistersHandlersAndComponent()
+        public void Compose_WithUmbracoDeploy_RegistersHandlers()
         {
             var (builder, services) = CreateBuilder(typeof(global::Umbraco.Deploy.OnPrem.UmbracoDeployOnPremComposer));
 
             new SeoToolkitDeployComposer().Compose(builder.Object);
 
             Assert.That(services.Any(IsNotificationHandler), Is.True);
-            builder.Verify(b => b.WithCollectionBuilder<ComponentCollectionBuilder>(), Times.Once);
+        }
+
+        // Settings-like types are schema: written to disk as .uda, not transferred.
+        [TestCase(SeoToolkitDeployConstants.UdiEntityType.SeoSetting)]
+        [TestCase(SeoToolkitDeployConstants.UdiEntityType.MetaFieldsSetting)]
+        [TestCase(SeoToolkitDeployConstants.UdiEntityType.SitemapPageType)]
+        [TestCase(SeoToolkitDeployConstants.UdiEntityType.Script)]
+        [TestCase(SeoToolkitDeployConstants.UdiEntityType.DomainCollection)]
+        [TestCase(SeoToolkitDeployConstants.UdiEntityType.KeyValues)]
+        public void Compose_WithUmbracoDeploy_RegistersSettingEntityTypeForDiskOnly(string entityType)
+        {
+            var options = ComposeDeployEntityTypes();
+
+            Assert.That(options.DiskEntityTypes, Does.Contain(entityType));
+            Assert.That(options.TransferEntityTypes.ContainsKey(entityType), Is.False);
+        }
+
+        [Test]
+        public void Compose_WithUmbracoDeploy_NoEntityTypeIsBothDiskAndTransfer()
+        {
+            var options = ComposeDeployEntityTypes();
+
+            Assert.That(options.DiskEntityTypes.Intersect(options.TransferEntityTypes.Keys), Is.Empty);
+        }
+
+        // Per-node types are content: transferable and restorable, but never written to disk.
+        [TestCase(SeoToolkitDeployConstants.UdiEntityType.MetaFieldsValue)]
+        [TestCase(SeoToolkitDeployConstants.UdiEntityType.SitemapContent)]
+        public void Compose_WithUmbracoDeploy_RegistersPerNodeEntityTypeForTransferOnly(string entityType)
+        {
+            var options = ComposeDeployEntityTypes();
+
+            Assert.That(options.DiskEntityTypes, Does.Not.Contain(entityType));
+            Assert.That(options.TransferEntityTypes.ContainsKey(entityType), Is.True);
+            var transfer = options.TransferEntityTypes[entityType];
+            Assert.That(transfer.SupportsQueueForTransfer, Is.True);
+            Assert.That(transfer.SupportsPartialRestore, Is.True);
+            Assert.That(transfer.SupportsImportExport, Is.False);
         }
 
         [TestCase(SeoToolkitDeployConstants.UdiEntityType.SeoSetting)]
@@ -56,6 +95,16 @@ namespace SeoToolkit.Tests.Deploy
 
             Assert.That(UdiParser.TryParse($"umb://{entityType}/5e0a7f2c9d4b4c6a8e1f3b2a6c9d0e51", out Udi? udi), Is.True);
             Assert.That(udi, Is.TypeOf<GuidUdi>());
+        }
+
+        private static DeployEntityTypesOptions ComposeDeployEntityTypes()
+        {
+            var (builder, services) = CreateBuilder(typeof(global::Umbraco.Deploy.OnPrem.UmbracoDeployOnPremComposer));
+
+            new SeoToolkitDeployComposer().Compose(builder.Object);
+
+            using var provider = services.BuildServiceProvider();
+            return provider.GetRequiredService<IOptions<DeployEntityTypesOptions>>().Value;
         }
 
         private static bool IsNotificationHandler(ServiceDescriptor descriptor)

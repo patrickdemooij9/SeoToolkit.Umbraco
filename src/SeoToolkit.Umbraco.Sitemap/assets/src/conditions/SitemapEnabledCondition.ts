@@ -23,15 +23,19 @@ export class SitemapEnabledCondition
     super(host, args);
 
     this.consumeContext(UMB_DOCUMENT_WORKSPACE_CONTEXT, (context) => {
+      if (!context) {
+        this.permitted = false;
+        return;
+      }
       this.#repository.isModuleEnabled().then((resp) => {
-        this.permitted = resp.data ?? false;
-
-        if (!this.permitted) {
+        if (!resp.data) {
+          this.permitted = false;
           return;
         }
 
         this.observe(context?.contentTypeUnique, (value) => {
           if (!value) {
+            this.permitted = false;
             return;
           }
 

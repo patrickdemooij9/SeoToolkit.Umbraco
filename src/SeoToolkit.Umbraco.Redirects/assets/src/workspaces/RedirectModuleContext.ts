@@ -70,7 +70,7 @@ export default class RedirectModuleContext extends UmbDefaultCollectionContext<
         redirectCode: data.redirectCode,
       });
 
-      this.requestCollection();
+      this.loadCollection();
     });
   }
 
@@ -89,7 +89,7 @@ export default class RedirectModuleContext extends UmbDefaultCollectionContext<
 
       await modal.onSubmit();
 
-      this.requestCollection();
+      this.loadCollection();
     });
   }
 
@@ -113,7 +113,7 @@ export default class RedirectModuleContext extends UmbDefaultCollectionContext<
         redirectCode: redirectCode,
       });
 
-      this.requestCollection();
+      this.loadCollection();
 
       this.consumeContext(UMB_NOTIFICATION_CONTEXT, (instance) => {
         instance?.peek("positive", {

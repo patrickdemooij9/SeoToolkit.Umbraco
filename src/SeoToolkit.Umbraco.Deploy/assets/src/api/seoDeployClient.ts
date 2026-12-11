@@ -4,15 +4,9 @@ import { SeoDeployItem } from "./seoDeployItems";
 const BASE = "/umbraco/deploy/management/api/v1";
 
 export class SeoDeployClient {
-  #token: string;
-  constructor(token: string) {
-    this.#token = token;
-  }
-
   #headers(): HeadersInit {
     return {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${this.#token}`,
     };
   }
 
@@ -20,7 +14,7 @@ export class SeoDeployClient {
   // deploy opens a Deploy session against this URL; passing umbracoUrl makes the remote session
   // request 404 ("The remote API was not found") in Deploy's SourceDeployWorkItem.
   async getTargetDeployUrl(): Promise<string | undefined> {
-    const resp = await fetch(`${BASE}/configuration/client`, { headers: this.#headers() });
+    const resp = await fetch(`${BASE}/configuration/client`, { headers: this.#headers(), credentials: "include" });
     if (!resp.ok) return undefined;
     const body = await resp.json();
     return body?.clientConfiguration?.target?.deployUrl ?? undefined;
@@ -32,6 +26,7 @@ export class SeoDeployClient {
     return fetch(`${BASE}/deploy/instant`, {
       method: "POST",
       headers: this.#headers(),
+      credentials: "include",
       body: JSON.stringify({
         targetUrl,
         ignoreDependencies: false,
@@ -48,6 +43,7 @@ export class SeoDeployClient {
     return fetch(`${BASE}/restore/partial`, {
       method: "POST",
       headers: this.#headers(),
+      credentials: "include",
       body: JSON.stringify({
         sourceUrl,
         enableLogging: false,

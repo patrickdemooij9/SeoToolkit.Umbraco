@@ -492,3 +492,6 @@ $RECYCLE.BIN/
 
 !**/SeoToolkit.Umbraco.Deploy/Artifacts
 **/uSync/
+# Umbraco Deploy schema artifacts written by the sample sites
+**/umbraco/Deploy/Revision/
+*.uda

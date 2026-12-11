@@ -13,13 +13,13 @@ namespace SeoToolkit.Umbraco.Redirects.Core.BackgroundTasks
         private readonly IRedirectHitTracker _redirectHitTracker;
         private readonly IRuntimeState _runtimeState;
 
-        public FlushRedirectHitsTask(IRuntimeState runtimeState, ILogger<FlushRedirectHitsTask> logger, IRedirectHitTracker redirectHitTracker) : base(logger, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1))
+        public FlushRedirectHitsTask(IRuntimeState runtimeState, ILogger<FlushRedirectHitsTask> logger, IRedirectHitTracker redirectHitTracker, System.TimeProvider timeProvider) : base(logger, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), timeProvider)
         {
             _redirectHitTracker = redirectHitTracker;
             _runtimeState = runtimeState;
         }
 
-        public override Task PerformExecuteAsync(object state)
+        public override Task PerformExecuteAsync(System.Threading.CancellationToken cancellationToken)
         {
             if (_runtimeState.Level != RuntimeLevel.Run)
                 return Task.CompletedTask;

@@ -34,7 +34,7 @@ describe("SeoDeployClient.instantDeploy", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    const client = new SeoDeployClient("token");
+    const client = new SeoDeployClient();
     const resp = await client.instantDeploy(items);
 
     expect(resp.ok).toBe(true);
@@ -53,7 +53,7 @@ describe("SeoDeployClient.instantDeploy", () => {
     } as Response);
     vi.stubGlobal("fetch", fetchMock);
 
-    const client = new SeoDeployClient("token");
+    const client = new SeoDeployClient();
 
     await expect(client.instantDeploy(items)).rejects.toThrow();
   });
@@ -73,7 +73,7 @@ describe("SeoDeployClient.restorePartial", () => {
     const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => ({ ok: true, status: 200 } as Response));
     vi.stubGlobal("fetch", fetchMock);
 
-    const client = new SeoDeployClient("token");
+    const client = new SeoDeployClient();
     const resp = await client.restorePartial(udis, "https://upstream.example");
 
     expect(resp.ok).toBe(true);
@@ -84,13 +84,16 @@ describe("SeoDeployClient.restorePartial", () => {
     expect(body.ignoreDependencies).toBe(false);
     expect(body.restoreNodes).toHaveLength(2);
     expect(body.restoreNodes[0]).toEqual({ udi: udis[0], includeDescendants: false, selector: "this" });
+    const init = restoreCall![1] as RequestInit;
+    expect(init.credentials).toBe("include");
+    expect((init.headers as Record<string, string>).Authorization).toBeUndefined();
   });
 
   it("passes ignoreDependencies through when the caller opts in", async () => {
     const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => ({ ok: true, status: 200 } as Response));
     vi.stubGlobal("fetch", fetchMock);
 
-    const client = new SeoDeployClient("token");
+    const client = new SeoDeployClient();
     await client.restorePartial(udis, "https://upstream.example", true);
 
     const restoreCall = fetchMock.mock.calls.find(([url]) => (url as string).includes("/restore/partial"));

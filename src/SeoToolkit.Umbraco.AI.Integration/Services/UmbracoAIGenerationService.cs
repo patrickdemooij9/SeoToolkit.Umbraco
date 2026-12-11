@@ -28,7 +28,12 @@ namespace SeoToolkit.Umbraco.AI.Integration.Services
                 new(ChatRole.User, userPrompt),
             };
 
-            var response = await _chatService.GetChatResponseAsync(messages, cancellationToken: cancellationToken);
+            var response = await _chatService.GetChatResponseAsync(
+                chat => chat
+                    .WithAlias("seotoolkit-generation")
+                    .WithName("SeoToolkit generation"),
+                messages,
+                cancellationToken);
             return response.Text ?? string.Empty;
         }
     }

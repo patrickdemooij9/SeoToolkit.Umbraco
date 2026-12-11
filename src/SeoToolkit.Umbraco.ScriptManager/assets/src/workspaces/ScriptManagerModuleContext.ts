@@ -52,7 +52,7 @@ export default class ScriptManagerModuleContext extends UmbDefaultCollectionCont
             const keys = reorderedScripts.map(s => s.id);
             await repository.sortScripts(keys);
 
-            this.requestCollection();
+            this.loadCollection();
         });
     }
 
