@@ -20,6 +20,10 @@ export class SeoDomainDeletableCondition
     super(host, args);
 
     this.consumeContext(ST_DOMAIN_DETAIL_TOKEN_CONTEXT, (context) => {
+      if (!context) {
+        this.permitted = false;
+        return;
+      }
       this.observe(context?.domain, (value) => {
         if (!value) {
           return;

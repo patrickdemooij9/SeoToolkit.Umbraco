@@ -8,6 +8,8 @@ using SeoToolkit.Umbraco.Sitemap.Core.Notifications;
 using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
+using Umbraco.Deploy.Infrastructure;
+using Umbraco.Deploy.Infrastructure.Transfer;
 
 namespace SeoToolkit.Umbraco.Deploy.Composing
 {
@@ -18,7 +20,7 @@ namespace SeoToolkit.Umbraco.Deploy.Composing
             builder.Services.AddOptions<SeoToolkitDeploySettings>()
                 .Bind(builder.Config.GetSection("SeoToolkit:Deploy"));
 
-            // Without Umbraco Deploy the handlers and component below can't be constructed and the
+            // Without Umbraco Deploy the handlers below can't be constructed and the
             // site fails to start, so register nothing rather than crash.
             if (!UmbracoDeployDetector.IsInstalled(builder))
             {
@@ -29,6 +31,8 @@ namespace SeoToolkit.Umbraco.Deploy.Composing
             // initializes them once migrations finish. The types must be known by then, so register
             // them here rather than in the component.
             RegisterUdiTypes();
+
+            builder.Services.Configure<DeployEntityTypesOptions>(RegisterEntityTypes);
 
             // Disk (.uda) refreshers: rewrite the settings artifact whenever it is saved/deleted.
             builder.AddNotificationAsyncHandler<SeoSettingSavedNotification, SeoSettingDiskRefresherHandler>();
@@ -44,8 +48,42 @@ namespace SeoToolkit.Umbraco.Deploy.Composing
             // change to transfer (they write no disk .uda).
             builder.AddNotificationAsyncHandler<MetaFieldsValueChangedNotification, MetaFieldsValueSignatureRefresherHandler>();
             builder.AddNotificationAsyncHandler<SitemapContentChangedNotification, SitemapContentSignatureRefresherHandler>();
+        }
 
-            builder.Components().Append<SeoToolkitDeployComponent>();
+        private static void RegisterEntityTypes(DeployEntityTypesOptions options)
+        {
+            // Settings-like entity types are schema: written to disk as .uda artifacts (refreshed
+            // on save/delete by the disk-refresher handlers) and deployed with the schema.
+            foreach (var entityType in new[]
+            {
+                SeoToolkitDeployConstants.UdiEntityType.SeoSetting,
+                SeoToolkitDeployConstants.UdiEntityType.MetaFieldsSetting,
+                SeoToolkitDeployConstants.UdiEntityType.SitemapPageType,
+                SeoToolkitDeployConstants.UdiEntityType.Script,
+                SeoToolkitDeployConstants.UdiEntityType.DomainCollection,
+                SeoToolkitDeployConstants.UdiEntityType.KeyValues,
+            })
+            {
+                options.AddDiskEntityType(entityType);
+            }
+
+            // Per-node types are content data, not schema: they are transferred and restored but
+            // never written to disk as .uda (their signature is refreshed on change instead).
+            foreach (var entityType in new[]
+            {
+                SeoToolkitDeployConstants.UdiEntityType.MetaFieldsValue,
+                SeoToolkitDeployConstants.UdiEntityType.SitemapContent,
+            })
+            {
+                options.AddTransferEntityType(entityType, new DeployTransferEntityTypeOptions
+                {
+                    SupportsQueueForTransfer = true,
+                    SupportsRestore = true,
+                    PermittedToRestore = true,
+                    SupportsPartialRestore = true,
+                    SupportsImportExport = false,
+                });
+            }
         }
 
         private static void RegisterUdiTypes()

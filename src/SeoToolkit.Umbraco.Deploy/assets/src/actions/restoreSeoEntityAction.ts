@@ -1,6 +1,5 @@
 import { UmbEntityActionBase, UmbEntityActionArgs } from "@umbraco-cms/backoffice/entity-action";
 import { UmbControllerHost } from "@umbraco-cms/backoffice/controller-api";
-import { UMB_AUTH_CONTEXT } from "@umbraco-cms/backoffice/auth";
 import { UMB_NOTIFICATION_CONTEXT } from "@umbraco-cms/backoffice/notification";
 import { umbOpenModal } from "@umbraco-cms/backoffice/modal";
 import { SeoDeployClient } from "../api/seoDeployClient";
@@ -20,10 +19,7 @@ export class RestoreSeoEntityAction extends UmbEntityActionBase<never> {
 		const contentKey = this.args.unique;
 		if (!contentKey) return;
 
-		const authContext = await this.getContext(UMB_AUTH_CONTEXT);
 		const notificationContext = await this.getContext(UMB_NOTIFICATION_CONTEXT);
-		const token = await authContext?.getLatestToken();
-		if (!token) return;
 
 		const restoreModel = await umbOpenModal(this, DEPLOY_PARTIALRESTORE_MODAL, {
 			data: {
@@ -36,7 +32,7 @@ export class RestoreSeoEntityAction extends UmbEntityActionBase<never> {
 		if (!sourceUrl) return;
 
 		try {
-			const client = new SeoDeployClient(token);
+			const client = new SeoDeployClient();
 			const response = await client.restorePartial(
 				buildSeoUdis(contentKey),
 				sourceUrl,

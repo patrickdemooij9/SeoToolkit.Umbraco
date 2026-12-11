@@ -1,5 +1,4 @@
-﻿using Lucene.Net.Analysis.Hunspell;
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace SeoToolkit.Umbraco.Common.Core.Repositories.SeoKeyValueRepository

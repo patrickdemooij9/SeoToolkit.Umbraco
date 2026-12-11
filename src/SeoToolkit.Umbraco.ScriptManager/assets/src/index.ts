@@ -12,19 +12,7 @@ host.consumeContext(UMB_AUTH_CONTEXT,(auth)=> {
             return;
         }
 
-        const config = auth.getOpenApiConfiguration();
-
-        client.setConfig({
-			auth: config.token,
-			baseUrl: config.base,
-			credentials: config.credentials,
-		});
-
-		client.interceptors.request.use(async (request, _options) => {
-			const token = await auth.getLatestToken();
-			request.headers.set('Authorization', `Bearer ${token}`);
-			return request;
-		});
+        auth.configureClient(client);
 
     });
 

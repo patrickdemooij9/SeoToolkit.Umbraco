@@ -15,10 +15,7 @@ export class WorkspaceEntityIdCondition extends UmbConditionBase<WorkspaceEntity
     constructor(host: UmbControllerHost, args: UmbConditionControllerArguments<WorkspaceEntityIdConditionConfig>) {
         super(host, args);
 
-        if (args.config.match === 'Yes') {
-            this.permitted = true;
-            args.onChange(true);
-        }
+        this.permitted = args.config.match === 'Yes';
     }
 }
 

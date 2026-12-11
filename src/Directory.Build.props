@@ -10,20 +10,20 @@
       nothing about what ships.
     -->
     <DefaultItemExcludes>$(DefaultItemExcludes);assets/**</DefaultItemExcludes>
-    <SeoToolkitVersionCommon>7.2.0</SeoToolkitVersionCommon>
-    <SeoToolkitVersionMetaFields>7.2.0</SeoToolkitVersionMetaFields>
-    <SeoToolkitVersionNotFound>7.2.0</SeoToolkitVersionNotFound>
-    <SeoToolkitVersionRedirects>7.2.0</SeoToolkitVersionRedirects>
-    <SeoToolkitVersionRobotsTxt>7.2.0</SeoToolkitVersionRobotsTxt>
-    <SeoToolkitVersionScriptManager>7.2.0</SeoToolkitVersionScriptManager>
-    <SeoToolkitVersionSiteAudit>7.2.0</SeoToolkitVersionSiteAudit>
-    <SeoToolkitVersionSitemap>7.2.0</SeoToolkitVersionSitemap>
-    <SeoToolkitVersionCore>7.2.0</SeoToolkitVersionCore>
-    <SeoToolkitVersionPackage>7.2.0</SeoToolkitVersionPackage>
-	<SeoToolkitVersionUsync>2.0.0</SeoToolkitVersionUsync>
-	<SeoToolkitVersionDeploy>2.0.0</SeoToolkitVersionDeploy>
-	<SeoToolkitVersionAICore>2.0.0</SeoToolkitVersionAICore>
-	<SeoToolkitVersionAIIntegration>2.0.0</SeoToolkitVersionAIIntegration>
+    <SeoToolkitVersionCommon>8.0.0</SeoToolkitVersionCommon>
+    <SeoToolkitVersionMetaFields>8.0.0</SeoToolkitVersionMetaFields>
+    <SeoToolkitVersionNotFound>8.0.0</SeoToolkitVersionNotFound>
+    <SeoToolkitVersionRedirects>8.0.0</SeoToolkitVersionRedirects>
+    <SeoToolkitVersionRobotsTxt>8.0.0</SeoToolkitVersionRobotsTxt>
+    <SeoToolkitVersionScriptManager>8.0.0</SeoToolkitVersionScriptManager>
+    <SeoToolkitVersionSiteAudit>8.0.0</SeoToolkitVersionSiteAudit>
+    <SeoToolkitVersionSitemap>8.0.0</SeoToolkitVersionSitemap>
+    <SeoToolkitVersionCore>8.0.0</SeoToolkitVersionCore>
+    <SeoToolkitVersionPackage>8.0.0</SeoToolkitVersionPackage>
+	<SeoToolkitVersionUsync>3.0.0</SeoToolkitVersionUsync>
+	<SeoToolkitVersionDeploy>3.0.0</SeoToolkitVersionDeploy>
+	<SeoToolkitVersionAICore>3.0.0</SeoToolkitVersionAICore>
+	<SeoToolkitVersionAIIntegration>3.0.0</SeoToolkitVersionAIIntegration>
 
     <VersionPrefix Condition="$([System.String]::Copy('$(MSBuildProjectName)').Contains('.Common'))">$(SeoToolkitVersionCommon)</VersionPrefix>
     <VersionPrefix Condition="$([System.String]::Copy('$(MSBuildProjectName)').Contains('.MetaFields'))">$(SeoToolkitVersionMetaFields)</VersionPrefix>

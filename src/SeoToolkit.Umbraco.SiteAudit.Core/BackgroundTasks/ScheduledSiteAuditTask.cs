@@ -15,14 +15,14 @@ namespace SeoToolkit.Umbraco.SiteAudit.Core.BackgroundTasks
         private readonly ISiteAuditScheduler _siteAuditScheduler;
         private readonly SiteAuditService _siteAuditService;
 
-        public ScheduledSiteAuditTask(IRuntimeState runtimeState, ILogger logger, ISiteAuditScheduler siteAuditScheduler, SiteAuditService siteAuditService) : base(logger, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1))
+        public ScheduledSiteAuditTask(IRuntimeState runtimeState, ILogger logger, ISiteAuditScheduler siteAuditScheduler, SiteAuditService siteAuditService, System.TimeProvider timeProvider) : base(logger, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), timeProvider)
         {
             _runtimeState = runtimeState;
             _siteAuditScheduler = siteAuditScheduler;
             _siteAuditService = siteAuditService;
         }
 
-        public override async Task PerformExecuteAsync(object state)
+        public override async Task PerformExecuteAsync(System.Threading.CancellationToken cancellationToken)
         {
             if (_runtimeState.Level != RuntimeLevel.Run)
                 return;
