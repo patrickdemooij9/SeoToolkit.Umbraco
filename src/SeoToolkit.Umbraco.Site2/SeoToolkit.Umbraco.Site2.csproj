@@ -17,7 +17,7 @@
     <PackageReference Include="Microsoft.ICU.ICU4C.Runtime" Version="72.1.0.3" />
     <PackageReference Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="19.0.0" />
     <PackageReference Include="Umbraco.Deploy.OnPrem" Version="19.0.0" />
-    <PackageReference Include="uSync" Version="19.0.0-rc3" />
+    <PackageReference Include="uSync" Version="19.0.1" />
     <RuntimeHostConfigurationOption Include="System.Globalization.AppLocalIcu" Value="72.1.0.3" Condition="$(RuntimeIdentifier.StartsWith('linux')) or $(RuntimeIdentifier.StartsWith('win')) or ('$(RuntimeIdentifier)' == '' and !$([MSBuild]::IsOSPlatform('osx')))" />
   </ItemGroup>
 
