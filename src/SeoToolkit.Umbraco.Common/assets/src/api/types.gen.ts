@@ -297,6 +297,22 @@ export type GetUmbracoSeoToolkitDomainsGetResponses = {
 
 export type GetUmbracoSeoToolkitDomainsGetResponse = GetUmbracoSeoToolkitDomainsGetResponses[keyof GetUmbracoSeoToolkitDomainsGetResponses];
 
+export type GetUmbracoSeoToolkitDomainsGetAllData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/umbraco/seoToolkitDomains/getAll';
+};
+
+export type GetUmbracoSeoToolkitDomainsGetAllResponses = {
+    /**
+     * OK
+     */
+    200: Array<SeoDomainCollection>;
+};
+
+export type GetUmbracoSeoToolkitDomainsGetAllResponse = GetUmbracoSeoToolkitDomainsGetAllResponses[keyof GetUmbracoSeoToolkitDomainsGetAllResponses];
+
 export type GetUmbracoSeoToolkitDomainsGetPredefinedData = {
     body?: never;
     path?: never;

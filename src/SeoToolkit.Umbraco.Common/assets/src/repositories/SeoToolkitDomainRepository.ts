@@ -11,6 +11,10 @@ export class SeoToolkitDomainRepository extends UmbControllerBase {
     this.#source = new SeoToolkitDomainSource(this);
   }
 
+  async getAll() {
+    return this.#source.getAll();
+  }
+
   async get(domainId: string) {
     return this.#source.get(domainId);
   }
