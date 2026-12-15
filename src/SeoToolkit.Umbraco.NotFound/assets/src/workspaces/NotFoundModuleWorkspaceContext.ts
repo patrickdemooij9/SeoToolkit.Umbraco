@@ -56,7 +56,7 @@ export default class NotFoundModuleWorkspaceContext
 
   private load() {
     this.#repository.get(this.#domainId).then((resp) => {
-      if (Object.keys(resp.data).length === 0) {
+      if (!resp.data || Object.keys(resp.data).length === 0) {
         return;
       }
       this.#content.setValue(resp.data);
