@@ -9,6 +9,13 @@ export class SeoToolkitDomainSource {
     this.#host = host;
   }
 
+  async getAll() {
+    return await tryExecute(
+      this.#host,
+      BackofficeSeoToolkit.getUmbracoSeoToolkitDomainsGetAll()
+    );
+  }
+
   async get(domainId: string) {
     return await tryExecute(
       this.#host,

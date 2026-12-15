@@ -1,5 +1,8 @@
 import { ManifestTreeItem } from "@umbraco-cms/backoffice/tree";
-import { SEOTOOLKIT_DOMAIN_ENTITY, SEOTOOLKIT_DOMAIN_ROOT_ENTITY } from "../constants/seoToolkitConstants";
+import { SEOTOOLKIT_DOMAIN_CREATE_PATH, SEOTOOLKIT_DOMAIN_ENTITY, SEOTOOLKIT_DOMAIN_ROOT_ENTITY } from "../constants/seoToolkitConstants";
+import { ManifestCollection, ManifestCollectionAction, ManifestCollectionView, UMB_COLLECTION_ALIAS_CONDITION } from "@umbraco-cms/backoffice/collection";
+import { ManifestRepository } from "@umbraco-cms/backoffice/extension-registry";
+import { SEOTOOLKIT_DOMAINS_COLLECTION_ALIAS, SEOTOOLKIT_DOMAINS_OVERVIEW_WORKSPACE_ALIAS } from "../workspaces/SeoToolkitDomainsOverviewContext";
 import { CreateDomainTreeAction } from "../actions/createDomainTreeAction";
 import { ManifestWorkspace, ManifestWorkspaceAction, ManifestWorkspaceView } from "@umbraco-cms/backoffice/workspace";
 import SeoToolkitDomainContext from "../workspaces/SeoToolkitDomainContext";
@@ -109,4 +112,68 @@ const DomainsDeleteCondition: ManifestCondition = {
   api: SeoDomainDeletableCondition,
 };
 
-export const SeoDomainsManifest = [ DomainsTreeItem, CreateDomainTreeActionManifest, DomainDetailWorkspace, DomainDetailEditView, DomainSaveActionManifest, DomainDeleteAction, DomainsDeleteCondition ];
+const DomainsOverviewWorkspace: ManifestWorkspace = {
+    type: 'workspace',
+    alias: SEOTOOLKIT_DOMAINS_OVERVIEW_WORKSPACE_ALIAS,
+    name: 'SeoToolkit Domains Overview',
+    element: () => import('../workspaces/SeoToolkitDomainsOverviewWorkspace.element'),
+    api: () => import('../workspaces/SeoToolkitDomainsOverviewContext'),
+    meta: {
+        entityType: SEOTOOLKIT_DOMAIN_ROOT_ENTITY
+    }
+}
+
+const DomainsRepository: ManifestRepository = {
+    type: 'repository',
+    alias: 'seoToolkit.repositories.domains',
+    name: 'SeoToolkit Domains Collection Repository',
+    api: () => import('../repositories/SeoToolkitDomainCollectionRepository'),
+}
+
+const DomainsCollection: ManifestCollection = {
+    type: 'collection',
+    kind: 'default',
+    alias: SEOTOOLKIT_DOMAINS_COLLECTION_ALIAS,
+    name: 'SeoToolkit Domains Collection',
+    meta: {
+        repositoryAlias: 'seoToolkit.repositories.domains',
+        noItemsLabel: 'No domains have been set up yet',
+    },
+}
+
+const DomainsCollectionView: ManifestCollectionView = {
+    type: 'collectionView',
+    alias: 'seoToolkit.collections.domains.overview',
+    name: 'SeoToolkit Domains Collection Overview',
+    element: () => import('../collections/SeoToolkitDomainCollectionView.element'),
+    meta: {
+        label: 'Overview',
+        icon: 'icon-list',
+        pathName: 'overview',
+    },
+    conditions: [
+        {
+            alias: UMB_COLLECTION_ALIAS_CONDITION,
+            match: SEOTOOLKIT_DOMAINS_COLLECTION_ALIAS,
+        },
+    ],
+}
+
+const DomainsCollectionCreateAction: ManifestCollectionAction = {
+    type: 'collectionAction',
+    kind: 'button',
+    alias: 'seoToolkit.collections.domains.createAction',
+    name: 'SeoToolkit Domains Collection Create',
+    meta: {
+        label: '#general_create',
+        href: SEOTOOLKIT_DOMAIN_CREATE_PATH,
+    },
+    conditions: [
+        {
+            alias: UMB_COLLECTION_ALIAS_CONDITION,
+            match: SEOTOOLKIT_DOMAINS_COLLECTION_ALIAS,
+        },
+    ],
+}
+
+export const SeoDomainsManifest = [ DomainsTreeItem, CreateDomainTreeActionManifest, DomainDetailWorkspace, DomainDetailEditView, DomainSaveActionManifest, DomainDeleteAction, DomainsDeleteCondition, DomainsOverviewWorkspace, DomainsRepository, DomainsCollection, DomainsCollectionView, DomainsCollectionCreateAction ];
