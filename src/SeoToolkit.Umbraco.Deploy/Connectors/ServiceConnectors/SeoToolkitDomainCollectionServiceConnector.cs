@@ -60,6 +60,7 @@ namespace SeoToolkit.Umbraco.Deploy.Connectors.ServiceConnectors
             return new DomainCollectionArtifact(udi, new ArtifactDependencyCollection())
             {
                 Name = entity.Name,
+                BaseUrl = entity.BaseUrl ?? string.Empty,
                 DomainNames = domainNames,
                 Settings = entity.Settings
                     .OrderBy(kvp => kvp.Key, StringComparer.Ordinal)
@@ -87,10 +88,13 @@ namespace SeoToolkit.Umbraco.Deploy.Connectors.ServiceConnectors
                 .Select(id => id!.Value)
                 .ToList();
 
+            var baseUrl = state.Artifact.BaseUrl ?? state.Entity?.BaseUrl;
+
             seoDomainsService.Save(new SeoDomainCollection
             {
                 Id = state.Artifact.Udi.Guid,
                 Name = state.Artifact.Name,
+                BaseUrl = string.IsNullOrEmpty(baseUrl) ? null : baseUrl,
                 DomainIds = domainIds,
                 Settings = state.Artifact.Settings,
             });
