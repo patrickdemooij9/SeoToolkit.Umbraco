@@ -81,7 +81,6 @@ namespace SeoToolkit.Tests.Deploy
             });
         }
 
-        // The artifact goes through Deploy's own serializer, because that leaves null properties out.
         [TestCase("https://www.source.com", "https://www.target.com", "https://www.source.com")]
         [TestCase("https://www.source.com", null, "https://www.source.com")]
         [TestCase(null, "https://www.target.com", null)]
@@ -98,7 +97,6 @@ namespace SeoToolkit.Tests.Deploy
         [TestCase(null)]
         public async Task Process_ArtifactWithoutBaseUrl_KeepsTargetBaseUrl(string? targetBaseUrl)
         {
-            // A .uda written before BaseUrl was part of the artifact.
             var node = JsonNode.Parse(await SerializeSourceArtifact("https://www.source.com"))!.AsObject();
             Assert.That(node.Remove(nameof(DomainCollectionArtifact.BaseUrl)), Is.True);
 
