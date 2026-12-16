@@ -1,6 +1,6 @@
 # SeoToolkit.Umbraco.Deploy
 
-Umbraco Deploy connectors for [SeoToolkit](https://github.com/patrickdemooij9/SeoToolkit.Umbraco). Lets Umbraco Deploy carry SeoToolkit settings and per-node SEO data between environments — via `.uda` disk artifacts, queue-for-transfer/restore, and content import/export.
+Umbraco Deploy connectors for [SeoToolkit](https://github.com/patrickdemooij9/SeoToolkit.Umbraco). Lets Umbraco Deploy carry SeoToolkit settings and per-node SEO data between environments: settings via `.uda` disk artifacts, per-node SEO data via transfer and restore actions in the backoffice.
 
 ## Requirements
 
@@ -8,8 +8,14 @@ Umbraco Deploy must be installed on the site (`Umbraco.Deploy.OnPrem`, or Umbrac
 
 ## What it does
 
-- **Settings** are written to `.uda` disk artifacts whenever you save them in the backoffice, and can be transferred/restored on demand like any other Deploy entity.
-- **Per-node SEO data** (MetaFields values and sitemap content overrides) automatically **rides along** with content transfers and restores — when you transfer or export a document, its SeoToolkit data comes with it (written per-node as its own `.uda` and attached to the document as a dependency). No separate action required.
+- **Settings** are written to `.uda` disk artifacts whenever you save them in the backoffice, and are deployed together with the rest of your schema.
+- **Per-node SEO data** (MetaFields values and sitemap content overrides) is transferred and restored with its own backoffice actions on a document. It does **not** travel along when you transfer, restore or export the document itself, and it is never written to `.uda`.
+
+| Action | Where | What it does |
+|---|---|---|
+| **Transfer SEO Now** | Save and publish menu of a document (only when SEO is enabled for it) | Transfers the saved SEO data of this document right away |
+| **Add SEO to Transfer Queue** | Document entity actions | Adds the SEO data of the document, and optionally its descendants, to the transfer queue |
+| **Restore SEO** | Document entity actions | Restores the SEO data of this document from the environment you pick |
 
 ## Entity types
 
@@ -21,12 +27,12 @@ Eight `GuidUdi` entity types, all prefixed `seotoolkit-`:
 | `seotoolkit-metafields-setting` | MetaFields document-type field settings |
 | `seotoolkit-sitemap-page-type` | Sitemap per-document-type settings |
 | `seotoolkit-script` | Script Manager scripts |
-| `seotoolkit-domain-collection` | SeoToolkit domain collections |
+| `seotoolkit-domain-collection` | SeoToolkit domain collections (name, base URL, domains and settings) |
 | `seotoolkit-key-values` | Global / per-domain key-value settings |
-| `seotoolkit-metafields-value` | Per-node MetaFields values (rides along with content) |
-| `seotoolkit-sitemap-content` | Per-node sitemap overrides (rides along with content) |
+| `seotoolkit-metafields-value` | Per-node MetaFields values |
+| `seotoolkit-sitemap-content` | Per-node sitemap overrides |
 
-The first six are settings-like: disk-registered and available for queue-for-transfer / restore / import-export. The last two are content-like: not disk-registered, attached to document exports as dependencies.
+The first six are schema: they are registered as disk entity types and deployed through `.uda` files, not through the transfer queue or a restore. The last two are content: they can be transferred, queued and restored, but are not written to disk and don't support import/export.
 
 ## Configuration
 
@@ -44,29 +50,17 @@ Disable individual entity types from all deploy operations via the `SeoToolkit:D
 
 A disabled connector produces no artifacts and skips processing.
 
-By default a restore is **overwrite-only**: it adds and updates the data in the artifact but never deletes target-only data. Set `PruneMissing` to `true` to make restores **convergent** — target key/values, per-node meta field values, and document-type field settings that are absent from the incoming artifact are then deleted so the target mirrors the source:
-
-```json
-{
-  "SeoToolkit": {
-    "Deploy": {
-      "PruneMissing": true
-    }
-  }
-}
-```
-
 ## Behaviour and caveats
 
-- **Missing target entities are skipped, not failed.** If a document type, node, or script definition referenced by an artifact doesn't exist in the target environment, that artifact is logged and skipped — a deploy never fails wholesale because of a missing SeoToolkit dependency.
+- **Missing target entities are skipped, not failed.** If a document type, node, or script definition referenced by an artifact doesn't exist in the target environment, that artifact is skipped without an error or a log message. The same goes for a meta field setting whose field isn't installed in the target.
 - **Domain names, not ids.** Domain collections store Umbraco domain **names** in the artifact (portable), and resolve them back to local domain ids on import. Names that don't exist in the target are silently dropped, since environment hostnames are expected to differ.
-- **Key/values deploy by overwrite.** Transferred keys overwrite the matching keys in the target; keys that exist only in the target are never deleted — unless `PruneMissing` is enabled (see Configuration), which makes restores convergent across key/values, meta field values, and meta field settings.
-- **Per-node SEO data updates travel.** The per-node MetaFields values and sitemap overrides are attached to the document as `Match` dependencies, so Deploy compares their checksum and re-transfers them whenever the values change — not just on the first transfer.
-- **Per-node SEO data stays in sync on disk.** Whenever a node's MetaFields values change, its `.uda` is rewritten; when the node's last value is removed, the `.uda` is deleted. The same applies to sitemap content overrides: the `.uda` is rewritten while the node has non-default settings and deleted when they are reset to default. Removing a node's data therefore propagates as a delete on restore, and removing *some* meta field values converges when `PruneMissing` is enabled.
+- **Base URLs are deployed as they are.** The base URL of a domain collection overwrites the one in the target, and clears it when the source has none. Artifacts written before the base URL was included leave the target's value alone; save the domain collection again to add it to its `.uda`.
+- **The source always wins.** Key/values, per-node MetaFields values and MetaFields document-type settings converge to the source: whatever is in the target but not in the incoming artifact is deleted. There is no setting to turn this off.
+- **Clearing all SEO data of a node doesn't travel.** Removing *some* MetaFields values does. But a node without any MetaFields values, or with its sitemap overrides reset to default, has no artifact at all, so there is nothing to transfer or restore and the other environment keeps its data.
+- **SEO data is deployed separately from the document's content.** The SEO artifacts only depend on the existence of their document, so deploying them doesn't update the document itself.
 - **Disabling a connector can affect dependent deploys.** Scripts and key/values emit dependencies on `seotoolkit-domain-collection`; if that entity type is listed in `DisabledEntityTypes`, those dependencies cannot be satisfied and a deploy that includes domain-scoped scripts or key/values may error. Disable the domain-collection connector only if you also disable the connectors that depend on it.
 - **appsettings-based SeoToolkit config** (e.g. `SeoToolkit:Global`) is intentionally out of scope — deploy that through your normal configuration transformation pipeline.
 
 ## Known follow-ups
 
-- Backoffice tree queue-for-transfer UX (the entity actions on SeoToolkit's management trees) is not wired up; import/export and restore work regardless.
 - The Redirects and RobotsTxt modules are out of scope for this initial release.

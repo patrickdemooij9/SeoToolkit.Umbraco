@@ -60,6 +60,9 @@ namespace SeoToolkit.Umbraco.Deploy.Connectors.ServiceConnectors
             return new DomainCollectionArtifact(udi, new ArtifactDependencyCollection())
             {
                 Name = entity.Name,
+                // Deploy leaves null properties out of the .uda, so write "no base URL" as an empty
+                // string: that keeps it distinguishable from artifacts that predate the property.
+                BaseUrl = entity.BaseUrl ?? string.Empty,
                 DomainNames = domainNames,
                 Settings = entity.Settings
                     .OrderBy(kvp => kvp.Key, StringComparer.Ordinal)
@@ -87,10 +90,14 @@ namespace SeoToolkit.Umbraco.Deploy.Connectors.ServiceConnectors
                 .Select(id => id!.Value)
                 .ToList();
 
+            // Artifacts written before BaseUrl was added don't have it: keep the target's value.
+            var baseUrl = state.Artifact.BaseUrl ?? state.Entity?.BaseUrl;
+
             seoDomainsService.Save(new SeoDomainCollection
             {
                 Id = state.Artifact.Udi.Guid,
                 Name = state.Artifact.Name,
+                BaseUrl = string.IsNullOrEmpty(baseUrl) ? null : baseUrl,
                 DomainIds = domainIds,
                 Settings = state.Artifact.Settings,
             });
