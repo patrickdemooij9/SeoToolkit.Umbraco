@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run compile*)",
+      "Bash(npm run build*)",
+      "Bash(npm test*)",
+      "Bash(node dist/index.js *)"
+    ]
+  }
+}

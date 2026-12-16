@@ -1,0 +1,4090 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "SeoToolkit",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://localhost:44324/"
+    }
+  ],
+  "paths": {
+    "/umbraco/seoToolkit/isEnabled": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitIsEnabled",
+        "parameters": [
+          {
+            "name": "moduleAlias",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkit/modules": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitModules",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeoToolkitModule"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkit/tree/info/ancestors": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitTreeInfoAncestors",
+        "parameters": [
+          {
+            "name": "descendantId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeoToolkitTreeItemApiModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkit/tree/info/children": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitTreeInfoChildren",
+        "parameters": [
+          {
+            "name": "parentUnique",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedSeoToolkitTreeItemApiModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkit/tree/info/root": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitTreeInfoRoot",
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedSeoToolkitTreeItemApiModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitDashboard/data": {
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "PostUmbracoSeoToolkitDashboardData",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashboardDataPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardData"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitDomains/config": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitDomainsConfig",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeoDomainConfigViewModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitDomains/delete": {
+      "delete": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "DeleteUmbracoSeoToolkitDomainsDelete",
+        "parameters": [
+          {
+            "name": "domainId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitDomains/get": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitDomainsGet",
+        "parameters": [
+          {
+            "name": "domainId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeoDomainCollection"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitDomains/getPredefined": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitDomainsGetPredefined",
+        "parameters": [
+          {
+            "name": "umbracoDomainId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeoDomainCollection"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitDomains/save": {
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "PostUmbracoSeoToolkitDomainsSave",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeoDomainCollection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitSeoKeyValueSettings": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSeoKeyValueSettings",
+        "parameters": [
+          {
+            "name": "domainId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeoKeyValueSettingViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitSeoKeyValueSettings/save": {
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "PostUmbracoSeoToolkitSeoKeyValueSettingsSave",
+        "parameters": [
+          {
+            "name": "domainId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitSeoKeyValueSettings/value": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSeoKeyValueSettingsValue",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeoKeyValueViewModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitSettings/isAIAvailable": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSettingsIsAIAvailable",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitSettings/seoSettings": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSettingsSeoSettings",
+        "parameters": [
+          {
+            "name": "contentTypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeoSettingsViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit"
+        ],
+        "operationId": "PostUmbracoSeoToolkitSettingsSeoSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeoSettingsPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitAI/generate": {
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit AI Integration"
+        ],
+        "operationId": "PostUmbracoSeoToolkitAIGenerate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetaFieldsAIGenerateRequestModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaFieldsAIGenerateResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitDeploy/seoQueueAdd": {
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit Deploy"
+        ],
+        "operationId": "PostUmbracoSeoToolkitDeploySeoQueueAdd",
+        "parameters": [
+          {
+            "name": "contentKey",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "includeDescendants",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "releaseDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeoQueueAddResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitDeploy/seoTransferItems": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit Deploy"
+        ],
+        "operationId": "GetUmbracoSeoToolkitDeploySeoTransferItems",
+        "parameters": [
+          {
+            "name": "contentKey",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "includeDescendants",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeoTransferItemsViewModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkit/schema/contentProperties": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit MetaFields"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSchemaContentProperties",
+        "parameters": [
+          {
+            "name": "documentTypeKey",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchemaContentPropertyViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkit/schema/entries": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit MetaFields"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSchemaEntries",
+        "parameters": [
+          {
+            "name": "ownerType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ownerKey",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchemaEntryViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit MetaFields"
+        ],
+        "operationId": "PostUmbracoSeoToolkitSchemaEntries",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchemaEntryPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaEntryViewModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkit/schema/entries/{id}": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit MetaFields"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSchemaEntriesById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaEntryViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Backoffice SeoToolkit MetaFields"
+        ],
+        "operationId": "PutUmbracoSeoToolkitSchemaEntriesById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchemaEntryPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaEntryViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Backoffice SeoToolkit MetaFields"
+        ],
+        "operationId": "DeleteUmbracoSeoToolkitSchemaEntriesById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkit/schema/entries/reusable": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit MetaFields"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSchemaEntriesReusable",
+        "parameters": [
+          {
+            "name": "ownerType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ownerKey",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchemaEntryViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkit/schema/types": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit MetaFields"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSchemaTypes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchemaTypeViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitMetaFields/imagePreview": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit MetaFields"
+        ],
+        "operationId": "GetUmbracoSeoToolkitMetaFieldsImagePreview",
+        "parameters": [
+          {
+            "name": "mediaId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitMetaFields/metaFields": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit MetaFields"
+        ],
+        "operationId": "GetUmbracoSeoToolkitMetaFieldsMetaFields",
+        "parameters": [
+          {
+            "name": "nodeGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "culture",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaFieldsSettingsViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit MetaFields"
+        ],
+        "operationId": "PostUmbracoSeoToolkitMetaFieldsMetaFields",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetaFieldsSettingsPostViewModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaFieldsSettingsViewModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitMetaFieldsSettings/metaFieldsAdditionalFields": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit MetaFields"
+        ],
+        "operationId": "GetUmbracoSeoToolkitMetaFieldsSettingsMetaFieldsAdditionalFields",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FieldItemViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitMetaFieldsSettings/metaFieldsSettings": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit MetaFields"
+        ],
+        "operationId": "GetUmbracoSeoToolkitMetaFieldsSettingsMetaFieldsSettings",
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentTypeSettingsViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit MetaFields"
+        ],
+        "operationId": "PostUmbracoSeoToolkitMetaFieldsSettingsMetaFieldsSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentTypeSettingsPostViewModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitNotFound/notFound": {
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit NotFound"
+        ],
+        "operationId": "PostUmbracoSeoToolkitNotFoundNotFound",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "domainId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit NotFound"
+        ],
+        "operationId": "GetUmbracoSeoToolkitNotFoundNotFound",
+        "parameters": [
+          {
+            "name": "domainId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitRedirects/domains": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit Redirects"
+        ],
+        "operationId": "GetUmbracoSeoToolkitRedirectsDomains",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DomainViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitRedirects/export": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit Redirects"
+        ],
+        "operationId": "GetUmbracoSeoToolkitRedirectsExport",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/csv; charset=utf-8": {}
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitRedirects/import": {
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit Redirects"
+        ],
+        "operationId": "PostUmbracoSeoToolkitRedirectsImport",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitRedirects/redirect": {
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit Redirects"
+        ],
+        "operationId": "PostUmbracoSeoToolkitRedirectsRedirect",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRedirectPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit Redirects"
+        ],
+        "operationId": "GetUmbracoSeoToolkitRedirectsRedirect",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedirectViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Backoffice SeoToolkit Redirects"
+        ],
+        "operationId": "DeleteUmbracoSeoToolkitRedirectsRedirect",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteRedirectsPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitRedirects/redirects": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit Redirects"
+        ],
+        "operationId": "GetUmbracoSeoToolkitRedirectsRedirects",
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "orderBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderDirection",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedRedirectListModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitRedirects/updateStatusCodes": {
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit Redirects"
+        ],
+        "operationId": "PostUmbracoSeoToolkitRedirectsUpdateStatusCodes",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStatusCodesRedirectPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitRedirects/validate": {
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit Redirects"
+        ],
+        "operationId": "PostUmbracoSeoToolkitRedirectsValidate",
+        "parameters": [
+          {
+            "name": "fileExtension",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ImportRedirectsFileExtension"
+            }
+          },
+          {
+            "name": "domain",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "tempFileId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkit/robotsTxt": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit RobotsTxt"
+        ],
+        "operationId": "GetUmbracoSeoToolkitRobotsTxt",
+        "parameters": [
+          {
+            "name": "domainId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit RobotsTxt"
+        ],
+        "operationId": "PostUmbracoSeoToolkitRobotsTxt",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RobotsTxtSavePostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotsTxtSaveResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitScriptManager/definitions": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit ScriptManager"
+        ],
+        "operationId": "GetUmbracoSeoToolkitScriptManagerDefinitions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScriptDefinitionViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitScriptManager/script": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit ScriptManager"
+        ],
+        "operationId": "GetUmbracoSeoToolkitScriptManagerScript",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptDetailViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit ScriptManager"
+        ],
+        "operationId": "PostUmbracoSeoToolkitScriptManagerScript",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScriptPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptDetailViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Backoffice SeoToolkit ScriptManager"
+        ],
+        "operationId": "DeleteUmbracoSeoToolkitScriptManagerScript",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteScriptPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScriptListViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitScriptManager/scripts": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit ScriptManager"
+        ],
+        "operationId": "GetUmbracoSeoToolkitScriptManagerScripts",
+        "parameters": [
+          {
+            "name": "domainId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScriptListViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitScriptManager/sortScripts": {
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit ScriptManager"
+        ],
+        "operationId": "PostUmbracoSeoToolkitScriptManagerSortScripts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SortScriptsPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitSiteAudit/pageChecks": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit SiteAudit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSiteAuditPageChecks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SiteAuditCheckViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitSiteAudit/run": {
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit SiteAudit"
+        ],
+        "operationId": "PostUmbracoSeoToolkitSiteAuditRun",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunPageCheckPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAuditDetailViewModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitSiteAudit/siteAudit": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit SiteAudit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSiteAuditSiteAudit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAuditDetailViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Backoffice SeoToolkit SiteAudit"
+        ],
+        "operationId": "DeleteUmbracoSeoToolkitSiteAuditSiteAudit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAuditsPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit SiteAudit"
+        ],
+        "operationId": "PostUmbracoSeoToolkitSiteAuditSiteAudit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAuditPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitSiteAudit/siteAuditConfiguration": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit SiteAudit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSiteAuditSiteAuditConfiguration",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAuditCreateConfigViewModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitSiteAudit/siteAudits": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit SiteAudit"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSiteAuditSiteAudits",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SiteAuditOverviewViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitSiteAudit/stopSiteAudit": {
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit SiteAudit"
+        ],
+        "operationId": "PostUmbracoSeoToolkitSiteAuditStopSiteAudit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopAuditPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitSitemap/sitemapSettings": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit Sitemap"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSitemapSitemapSettings",
+        "parameters": [
+          {
+            "name": "contentTypeGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapPageTypeSettingsViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit Sitemap"
+        ],
+        "operationId": "PostUmbracoSeoToolkitSitemapSitemapSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SitemapPageTypeSettingsPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/umbraco/seoToolkitSitemapContent/contentSettings": {
+      "get": {
+        "tags": [
+          "Backoffice SeoToolkit Sitemap"
+        ],
+        "operationId": "GetUmbracoSeoToolkitSitemapContentContentSettings",
+        "parameters": [
+          {
+            "name": "nodeKey",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapContentSettingsViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Backoffice SeoToolkit Sitemap"
+        ],
+        "operationId": "PostUmbracoSeoToolkitSitemapContentContentSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SitemapContentSettingsPostModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/seo": {
+      "get": {
+        "tags": [
+          "SeoToolkit Public Api"
+        ],
+        "operationId": "GetApiSeo",
+        "parameters": [
+          {
+            "name": "contentGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "culture",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateAuditPostModel": {
+        "required": [
+          "name",
+          "selectedNodeId",
+          "startAudit",
+          "maxPagesToCrawl",
+          "delayBetweenRequests"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "selectedNodeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "checks": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "startAudit": {
+            "type": "boolean"
+          },
+          "maxPagesToCrawl": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "delayBetweenRequests": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CreateScriptPostModel": {
+        "required": [
+          "name",
+          "definitionAlias",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "key": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "definitionAlias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fields": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "domainId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "sortOrder": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "DashboardData": {
+        "required": [
+          "status",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/DashboardDataStatus"
+          },
+          "value": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "total": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardDataItem"
+            }
+          }
+        }
+      },
+      "DashboardDataItem": {
+        "required": [
+          "label",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DashboardDataStatus"
+          },
+          "url": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "DashboardDataPostModel": {
+        "required": [
+          "dataSource"
+        ],
+        "type": "object",
+        "properties": {
+          "dataSource": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DashboardDataStatus": {
+        "enum": [
+          "None",
+          "Positive",
+          "Warning",
+          "Danger"
+        ]
+      },
+      "DeleteAuditsPostModel": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
+      "DeleteRedirectsPostModel": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "DeleteScriptPostModel": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "DocumentTypeSettingsContentViewModel": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SeoFieldViewModel"
+            }
+          },
+          "groups": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SeoFieldSettingsGroupViewModel"
+            }
+          },
+          "inheritance": {
+            "$ref": "#/components/schemas/DocumentTypeSettingsInheritanceViewModel"
+          }
+        }
+      },
+      "DocumentTypeSettingsInheritanceViewModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "DocumentTypeSettingsPostViewModel": {
+        "required": [
+          "nodeId",
+          "enableSeoSettings"
+        ],
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "enableSeoSettings": {
+            "type": "boolean"
+          },
+          "fields": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DocumentTypeValuePostViewModel"
+            }
+          },
+          "inheritanceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "DocumentTypeSettingsViewModel": {
+        "type": "object",
+        "properties": {
+          "contentModel": {
+            "$ref": "#/components/schemas/DocumentTypeSettingsContentViewModel"
+          }
+        }
+      },
+      "DocumentTypeValuePostViewModel": {
+        "required": [
+          "useInheritedValue"
+        ],
+        "type": "object",
+        "properties": {
+          "useInheritedValue": {
+            "type": "boolean"
+          },
+          "value": {}
+        }
+      },
+      "DomainViewModel": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "FieldItemViewModel": {
+        "required": [
+          "name",
+          "value",
+          "onlyShowIfInherited"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "value": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "onlyShowIfInherited": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "FieldPreviewerViewModel": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "view": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "IDomainModel": {
+        "required": [
+          "domainName",
+          "isWildcard",
+          "sortOrder",
+          "id",
+          "key",
+          "createDate",
+          "updateDate",
+          "hasIdentity"
+        ],
+        "type": "object",
+        "properties": {
+          "domainName": {
+            "type": "string"
+          },
+          "isWildcard": {
+            "type": "boolean"
+          },
+          "languageId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "languageIsoCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rootContentId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updateDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deleteDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "hasIdentity": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ImportRedirectsFileExtension": {
+        "enum": [
+          "Csv",
+          "Excel"
+        ]
+      },
+      "MetaFieldsAIFieldSuggestion": {
+        "required": [
+          "alias",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "MetaFieldsAIGenerateRequestModel": {
+        "required": [
+          "nodeId"
+        ],
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "culture": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MetaFieldsAIGenerateResponseModel": {
+        "required": [
+          "suggestions"
+        ],
+        "type": "object",
+        "properties": {
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetaFieldsAIFieldSuggestion"
+            }
+          }
+        }
+      },
+      "MetaFieldsSettingsPostViewModel": {
+        "required": [
+          "nodeId"
+        ],
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "culture": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "userValues": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "MetaFieldsSettingsViewModel": {
+        "required": [
+          "seoEnabled"
+        ],
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SeoSettingsFieldViewModel"
+            }
+          },
+          "groups": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SeoFieldGroupViewModel"
+            }
+          },
+          "previewers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FieldPreviewerViewModel"
+            }
+          },
+          "seoEnabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PagedRedirectListModel": {
+        "required": [
+          "total",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RedirectListViewModel"
+            }
+          }
+        }
+      },
+      "PagedSeoToolkitTreeItemApiModel": {
+        "required": [
+          "total",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeoToolkitTreeItemApiModel"
+            }
+          }
+        }
+      },
+      "RedirectListViewModel": {
+        "required": [
+          "key",
+          "isEnabled",
+          "statusCode"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "oldUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "newUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastUpdated": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastHit": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "RedirectViewModel": {
+        "required": [
+          "id",
+          "key",
+          "isEnabled",
+          "isRegex",
+          "redirectCode"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "domain": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "customDomain": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "isRegex": {
+            "type": "boolean"
+          },
+          "oldUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "newUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "newNodeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "newNodeType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "newCultureIso": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "redirectCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastUpdated": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RobotsTxtSavePostModel": {
+        "required": [
+          "skipValidation"
+        ],
+        "type": "object",
+        "properties": {
+          "skipValidation": {
+            "type": "boolean"
+          },
+          "content": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "domainId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "RobotsTxtSaveResponseModel": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RobotsTxtValidationViewModel"
+            }
+          }
+        }
+      },
+      "RobotsTxtValidationViewModel": {
+        "required": [
+          "lineNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "lineNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RunPageCheckPostModel": {
+        "required": [
+          "contentId"
+        ],
+        "type": "object",
+        "properties": {
+          "contentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SaveRedirectPostModel": {
+        "required": [
+          "id",
+          "isEnabled",
+          "isRegex",
+          "redirectCode"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "key": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "domain": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "customDomain": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "isRegex": {
+            "type": "boolean"
+          },
+          "oldUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "newUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "newNodeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "newCultureId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "redirectCode": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SchemaContentPropertyViewModel": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "referenceKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SchemaEntryPostModel": {
+        "required": [
+          "ownerKey",
+          "renderAutomatically"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "ownerType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ownerKey": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "schemaAlias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "renderAutomatically": {
+            "type": "boolean"
+          },
+          "properties": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SchemaPropertyValue"
+            }
+          }
+        }
+      },
+      "SchemaEntryViewModel": {
+        "required": [
+          "id",
+          "ownerKey",
+          "renderAutomatically"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownerType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ownerKey": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "schemaAlias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "renderAutomatically": {
+            "type": "boolean"
+          },
+          "properties": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SchemaPropertyValue"
+            }
+          }
+        }
+      },
+      "SchemaPropertyValue": {
+        "required": [
+          "isReference"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {},
+          "isReference": {
+            "type": "boolean"
+          },
+          "referenceKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SchemaPropertyViewModel": {
+        "required": [
+          "allowReference"
+        ],
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "propertyEditor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "allowReference": {
+            "type": "boolean"
+          },
+          "config": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "SchemaTypeViewModel": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "properties": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SchemaPropertyViewModel"
+            }
+          }
+        }
+      },
+      "ScriptDefinitionViewModel": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "alias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fields": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ScriptField"
+            }
+          }
+        }
+      },
+      "ScriptDetailViewModel": {
+        "required": [
+          "id",
+          "sortOrder"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "key": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "definitionAlias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "config": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "domainId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ScriptField": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "propertyAlias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ScriptListViewModel": {
+        "required": [
+          "id",
+          "sortOrder"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "definitionName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SeoDisplayViewModel": {
+        "required": [
+          "alias",
+          "name",
+          "view"
+        ],
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "view": {
+            "type": "string"
+          }
+        }
+      },
+      "SeoDomainCollection": {
+        "required": [
+          "name",
+          "domainIds",
+          "settings"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "baseUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "domainIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SeoDomainConfigViewModel": {
+        "required": [
+          "domains",
+          "moduleSettings"
+        ],
+        "type": "object",
+        "properties": {
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IDomainModel"
+            }
+          },
+          "moduleSettings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeoDomainModuleSettingViewModel"
+            }
+          }
+        }
+      },
+      "SeoDomainModuleSettingViewModel": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "SeoFieldEditorViewModel": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "config": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "SeoFieldGroupViewModel": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SeoFieldSettingsGroupViewModel": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "icon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SeoFieldViewModel": {
+        "required": [
+          "useInheritedValue"
+        ],
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "settingsGroupAlias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "useInheritedValue": {
+            "type": "boolean"
+          },
+          "value": {},
+          "editor": {
+            "$ref": "#/components/schemas/SeoFieldEditorViewModel"
+          }
+        }
+      },
+      "SeoKeyValueSettingViewModel": {
+        "required": [
+          "key",
+          "title",
+          "description",
+          "propertyAlias",
+          "isRoot"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "propertyAlias": {
+            "type": "string"
+          },
+          "value": {},
+          "isRoot": {
+            "type": "boolean"
+          },
+          "editConfig": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "SeoKeyValueViewModel": {
+        "required": [
+          "key",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "SeoQueueAddResult": {
+        "required": [
+          "added"
+        ],
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SeoSettingsFieldViewModel": {
+        "required": [
+          "allowFallback"
+        ],
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "groupAlias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "suggestions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SeoSuggestionViewModel"
+            }
+          },
+          "value": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "allowFallback": {
+            "type": "boolean"
+          },
+          "userValue": {},
+          "editView": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "editConfig": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "SeoSettingsPostModel": {
+        "required": [
+          "contentTypeId",
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "contentTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SeoSettingsViewModel": {
+        "required": [
+          "isEnabled",
+          "supressContentAppSavingNotification",
+          "displays"
+        ],
+        "type": "object",
+        "properties": {
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "supressContentAppSavingNotification": {
+            "type": "boolean"
+          },
+          "displays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeoDisplayViewModel"
+            }
+          }
+        }
+      },
+      "SeoSuggestionViewModel": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "config": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "SeoToolkitModule": {
+        "required": [
+          "title",
+          "alias",
+          "icon",
+          "link",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "alias": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SeoToolkitModuleStatus"
+          }
+        }
+      },
+      "SeoToolkitModuleStatus": {
+        "enum": [
+          "NotInstalled",
+          "Installed",
+          "Disabled"
+        ]
+      },
+      "SeoToolkitTreeItemApiModel": {
+        "required": [
+          "id",
+          "name",
+          "isDraft",
+          "hasChildren"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isDraft": {
+            "type": "boolean"
+          },
+          "hasChildren": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SeoTransferItem": {
+        "required": [
+          "id",
+          "entityType"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          }
+        }
+      },
+      "SeoTransferItemsViewModel": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeoTransferItem"
+            }
+          }
+        }
+      },
+      "SiteAuditCheckViewModel": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errorMessage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SiteAuditCreateConfigViewModel": {
+        "required": [
+          "minimumDelayBetweenRequest",
+          "allowMinimumDelayBetweenRequestSetting"
+        ],
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SiteAuditCheckViewModel"
+            }
+          },
+          "minimumDelayBetweenRequest": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "allowMinimumDelayBetweenRequestSetting": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SiteAuditDetailViewModel": {
+        "required": [
+          "id",
+          "totalPagesFound",
+          "progress"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "maxPagesToCrawl": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "totalPagesFound": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "progress": {
+            "type": "number",
+            "format": "float"
+          },
+          "status": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checks": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SiteAuditCheckViewModel"
+            }
+          },
+          "pagesCrawled": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SiteAuditPageDetailViewModel"
+            }
+          }
+        }
+      },
+      "SiteAuditOverviewViewModel": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdDate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SiteAuditPageDetailViewModel": {
+        "required": [
+          "statusCode"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "results": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SiteAuditResultDetailViewModel"
+            }
+          }
+        }
+      },
+      "SiteAuditResultDetailViewModel": {
+        "required": [
+          "checkId",
+          "isError",
+          "isWarning"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checkId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isError": {
+            "type": "boolean"
+          },
+          "isWarning": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SitemapContentSettingsPostModel": {
+        "required": [
+          "nodeKey",
+          "excludeFromSitemap"
+        ],
+        "type": "object",
+        "properties": {
+          "nodeKey": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "excludeFromSitemap": {
+            "type": "boolean"
+          },
+          "hideFromSitemap": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "changeFrequency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "priority": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "SitemapContentSettingsViewModel": {
+        "required": [
+          "excludeFromSitemap"
+        ],
+        "type": "object",
+        "properties": {
+          "excludeFromSitemap": {
+            "type": "boolean"
+          },
+          "changeFrequency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "priority": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "inheritedChangeFrequency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "inheritedPriority": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "SitemapPageTypeSettingsPostModel": {
+        "required": [
+          "contentTypeGuid",
+          "hideFromSitemap"
+        ],
+        "type": "object",
+        "properties": {
+          "contentTypeGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "hideFromSitemap": {
+            "type": "boolean"
+          },
+          "changeFrequency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "priority": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "SitemapPageTypeSettingsViewModel": {
+        "required": [
+          "hideFromSitemap"
+        ],
+        "type": "object",
+        "properties": {
+          "hideFromSitemap": {
+            "type": "boolean"
+          },
+          "changeFrequency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "priority": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "SortScriptsPostModel": {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "StopAuditPostModel": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "UpdateStatusCodesRedirectPostModel": {
+        "required": [
+          "redirectCode"
+        ],
+        "type": "object",
+        "properties": {
+          "redirectIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "redirectCode": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Backoffice SeoToolkit"
+    },
+    {
+      "name": "Backoffice SeoToolkit AI Integration"
+    },
+    {
+      "name": "Backoffice SeoToolkit Deploy"
+    },
+    {
+      "name": "Backoffice SeoToolkit MetaFields"
+    },
+    {
+      "name": "Backoffice SeoToolkit NotFound"
+    },
+    {
+      "name": "Backoffice SeoToolkit Redirects"
+    },
+    {
+      "name": "Backoffice SeoToolkit RobotsTxt"
+    },
+    {
+      "name": "Backoffice SeoToolkit ScriptManager"
+    },
+    {
+      "name": "Backoffice SeoToolkit SiteAudit"
+    },
+    {
+      "name": "Backoffice SeoToolkit Sitemap"
+    },
+    {
+      "name": "SeoToolkit Public Api"
+    }
+  ]
+}
