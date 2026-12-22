@@ -8,6 +8,7 @@ using SeoToolkit.Umbraco.MetaFields.Core.Interfaces;
 using SeoToolkit.Umbraco.MetaFields.Core.Interfaces.Converters;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.SchemaEditor;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.SchemaEntry.Business;
+using SeoToolkit.Umbraco.MetaFields.Core.Services.DocumentTypeSettings;
 using SeoToolkit.Umbraco.MetaFields.Core.Services.SchemaEntryService;
 using System;
 using System.Collections.Generic;
@@ -22,13 +23,15 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Common.Converters.SeoValueConverter
         private readonly SchemaResolverCollection _schemaResolvers;
         private readonly ISchemaEntryService _schemaEntryService;
         private readonly IBreadcrumbSchemaProvider _breadcrumbSchemaProvider;
+        private readonly IMetaFieldsSettingsService _metaFieldsSettingsService;
         private readonly ILogger<SchemaSeoValueConverter> _logger;
 
-        public SchemaSeoValueConverter(SchemaResolverCollection schemaResolvers, ISchemaEntryService schemaEntryService, IBreadcrumbSchemaProvider breadcrumbSchemaProvider, ILogger<SchemaSeoValueConverter> logger)
+        public SchemaSeoValueConverter(SchemaResolverCollection schemaResolvers, ISchemaEntryService schemaEntryService, IBreadcrumbSchemaProvider breadcrumbSchemaProvider, IMetaFieldsSettingsService metaFieldsSettingsService, ILogger<SchemaSeoValueConverter> logger)
         {
             _schemaResolvers = schemaResolvers;
             _schemaEntryService = schemaEntryService;
             _breadcrumbSchemaProvider = breadcrumbSchemaProvider;
+            _metaFieldsSettingsService = metaFieldsSettingsService;
             _logger = logger;
         }
 
@@ -40,11 +43,13 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Common.Converters.SeoValueConverter
             // Resolve the entries referenced by the field value.
             IEnumerable<SchemaEntryDto> allEntries = ResolveEntries(value);
 
-            if (currentContent?.ContentType?.Key is Guid docTypeKey)
+            // A document type that inherits the schema field uses the schemas of the document type it inherits from.
+            if (currentContent?.ContentType?.Key is Guid docTypeKey
+                && _metaFieldsSettingsService.GetFieldSourceKey(docTypeKey, fieldAlias) is Guid schemaSourceKey)
             {
                 // Only auto-render document type schemas that are enabled for rendering.
                 // Disabled ones remain available to be referenced explicitly on content level.
-                var docTypeEntries = _schemaEntryService.GetAll(SchemaOwnerTypeConstants.DocumentType, docTypeKey)
+                var docTypeEntries = _schemaEntryService.GetAll(SchemaOwnerTypeConstants.DocumentType, schemaSourceKey)
                     .Where(entry => entry.RenderAutomatically);
                 allEntries = docTypeEntries.Concat(allEntries);
             }

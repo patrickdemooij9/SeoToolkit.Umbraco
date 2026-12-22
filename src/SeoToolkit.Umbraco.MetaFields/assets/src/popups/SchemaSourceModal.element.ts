@@ -60,7 +60,10 @@ export default class SchemaSourceModal extends UmbModalBaseElement<
           ? this.#source!.getEntries(ownerType, ownerKey)
           : empty,
         documentTypeKey
-          ? this.#source!.getEntries("documentType", documentTypeKey)
+          ? this.#source!.getReusableEntries(
+              SCHEMA_OWNER_TYPE.documentType,
+              documentTypeKey,
+            )
           : empty,
         this.#source!.getEntries(SCHEMA_OWNER_TYPE.website, WEBSITE_OWNER_KEY),
       ]);
