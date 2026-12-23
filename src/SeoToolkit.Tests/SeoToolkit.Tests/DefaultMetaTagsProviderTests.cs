@@ -9,10 +9,13 @@ using Umbraco.Cms.Core.Cache;
 using Umbraco.Cms.Core.Sync;
 using SeoToolkit.Umbraco.MetaFields.Core.Collections;
 using SeoToolkit.Umbraco.MetaFields.Core.Common.Converters.SeoValueConverters;
+using SeoToolkit.Umbraco.MetaFields.Core.Common.FieldProviders;
 using SeoToolkit.Umbraco.MetaFields.Core.Constants;
+using SeoToolkit.Umbraco.MetaFields.Core.Enums;
 using SeoToolkit.Umbraco.MetaFields.Core.Interfaces.Converters;
 using SeoToolkit.Umbraco.MetaFields.Core.Interfaces.SeoField;
 using SeoToolkit.Umbraco.MetaFields.Core.Interfaces.Services;
+using SeoToolkit.Umbraco.MetaFields.Core.Models.Converters;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.DocumentTypeSettings.Business;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.SeoField;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.SeoFieldSuggestions;
@@ -36,6 +39,7 @@ namespace SeoToolkit.Tests
         private readonly Guid _contentKey = Guid.NewGuid();
         private readonly Guid _contentTypeKey = Guid.NewGuid();
         private Mock<IMetaFieldsValueService> _valueService = null!;
+        private Mock<IMetaFieldsSettingsService> _settingsService = null!;
         private SeoDescriptionField _descriptionField = null!;
 
         [SetUp]
@@ -43,6 +47,8 @@ namespace SeoToolkit.Tests
         {
             _valueService = new Mock<IMetaFieldsValueService>();
             _descriptionField = new SeoDescriptionField();
+            _settingsService = new Mock<IMetaFieldsSettingsService>();
+            SetDocTypeDescription(_contentTypeKey, LongDescription);
         }
 
         [Test]
@@ -93,6 +99,70 @@ namespace SeoToolkit.Tests
             Assert.That(provider.Get(CreateContent(), true), Is.Null);
         }
 
+        [Test]
+        public void Get_FollowsMultipleLevelsOfInheritance()
+        {
+            var parentKey = Guid.NewGuid();
+            var grandparentKey = Guid.NewGuid();
+            SetDocTypeDescription(_contentTypeKey, "Child", inheritsFrom: parentKey);
+            SetDocTypeDescription(parentKey, "Parent", inheritsFrom: grandparentKey);
+            SetDocTypeDescription(grandparentKey, "Grandparent");
+
+            var metaTags = CreateProvider().Get(CreateContent(), true);
+
+            Assert.That(metaTags.GetValue<string>(SeoFieldAliasConstants.MetaDescription), Is.EqualTo("Grandparent"));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Get_LeavesTheFieldEmpty_WhenTheInheritanceLoops(bool loopIncludesContentType)
+        {
+            var parentKey = Guid.NewGuid();
+            var grandparentKey = Guid.NewGuid();
+            SetDocTypeDescription(_contentTypeKey, "Child", inheritsFrom: parentKey);
+            SetDocTypeDescription(parentKey, "Parent", inheritsFrom: grandparentKey);
+            SetDocTypeDescription(grandparentKey, "Grandparent", inheritsFrom: loopIncludesContentType ? _contentTypeKey : parentKey);
+
+            var metaTags = CreateProvider().Get(CreateContent(), true);
+
+            Assert.That(metaTags.GetValue<string>(SeoFieldAliasConstants.MetaDescription), Is.Null.Or.Empty);
+        }
+
+        [Test]
+        public void Get_LeavesTheFieldEmpty_WhenTheInheritedFieldsEndInInheritedValue()
+        {
+            // https://github.com/patrickdemooij9/SeoToolkit.Umbraco/issues/599
+            // The content has no name, so the converter moves on to "Inherited value", which has nothing above it.
+            var parentKey = Guid.NewGuid();
+            SetDocTypeDescription(_contentTypeKey, null, inheritsFrom: parentKey);
+            SetDocTypeDescription(parentKey, new FieldsModel
+            {
+                Fields = new[]
+                {
+                    new FieldsItem { Value = "custom-pageName", Source = FieldSourceType.CustomFieldSource },
+                    new FieldsItem { Value = "custom-inheritedValue", Source = FieldSourceType.CustomFieldSource }
+                }
+            });
+
+            var metaTags = CreateProvider().Get(CreateContent(), true);
+
+            Assert.That(metaTags.GetValue<string>(SeoFieldAliasConstants.MetaDescription), Is.Null.Or.Empty);
+        }
+
+        private void SetDocTypeDescription(Guid documentTypeKey, object? description, Guid? inheritsFrom = null)
+        {
+            var settings = new DocumentTypeSettingsDto
+            {
+                Inheritance = inheritsFrom is null ? null : Mock.Of<IContentType>(x => x.Key == inheritsFrom.Value)
+            };
+            settings.Fields[_descriptionField] = new DocumentTypeValueDto
+            {
+                UseInheritedValue = inheritsFrom is not null,
+                Value = description
+            };
+            _settingsService.Setup(s => s.Get(documentTypeKey)).Returns(settings);
+        }
+
         private void EnableTruncateFallbackValue()
         {
             _descriptionField.Suggestions.OfType<SeoFieldMaxLengthSuggestion>().First().TruncateFallbackValue = true;
@@ -115,18 +185,21 @@ namespace SeoToolkit.Tests
                 seoSettingsService = seoSettingsServiceMock.Object;
             }
 
-            var settings = new DocumentTypeSettingsDto();
-            settings.Fields[_descriptionField] = new DocumentTypeValueDto { Value = LongDescription };
-            var settingsService = new Mock<IMetaFieldsSettingsService>();
-            settingsService.Setup(s => s.Get(_contentTypeKey)).Returns(settings);
-
+            var fieldProviders = new FieldProviderCollection(() => new IFieldProvider[]
+            {
+                new PageNameFieldProvider(),
+                new InheritedValueFieldProvider(_settingsService.Object)
+            });
+            FieldSeoValueConverter fieldConverter = null!;
             var converters = new SeoConverterCollection(() => new ISeoValueConverter[]
             {
-                new TextSeoValueConverter(Mock.Of<ISeoDomainResolver>())
+                new TextSeoValueConverter(Mock.Of<ISeoDomainResolver>()),
+                fieldConverter
             });
+            fieldConverter = new FieldSeoValueConverter(converters, fieldProviders);
 
             return new DefaultMetaTagsProvider(
-                settingsService.Object,
+                _settingsService.Object,
                 new SeoFieldCollection(() => new ISeoField[] { _descriptionField }),
                 _valueService.Object,
                 converters,
@@ -141,6 +214,7 @@ namespace SeoToolkit.Tests
         {
             var contentType = new Mock<IPublishedContentType>();
             contentType.Setup(t => t.Key).Returns(_contentTypeKey);
+            contentType.Setup(t => t.Id).Returns(1);
 
             var content = new Mock<IPublishedContent>();
             content.Setup(c => c.Key).Returns(_contentKey);
