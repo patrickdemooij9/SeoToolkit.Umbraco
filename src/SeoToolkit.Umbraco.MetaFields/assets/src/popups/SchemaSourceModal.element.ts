@@ -73,7 +73,10 @@ export default class SchemaSourceModal extends UmbModalBaseElement<
 
       const allOwn = (ownResult.data ?? []).filter(matchesSchema);
       const allReusable = (reusableResult.data ?? []).filter(matchesSchema);
-      const allWebsite = (websiteResult.data ?? []).filter(matchesSchema);
+      // A document type can list website schemas too, so don't offer those twice.
+      const allWebsite = (websiteResult.data ?? [])
+        .filter(matchesSchema)
+        .filter((e) => !allReusable.some((reusable) => reusable.id === e.id));
 
       this._ownEntries = allOwn;
       this._reusableEntries = allReusable;
