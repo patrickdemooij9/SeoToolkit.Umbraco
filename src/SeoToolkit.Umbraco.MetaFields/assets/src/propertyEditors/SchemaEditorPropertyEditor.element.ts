@@ -121,8 +121,8 @@ export default class SchemaEditorPropertyEditor
       this._docTypeEntries = [];
       return;
     }
-    const result = await this.#entrySource!.getEntries(
-      "documentType",
+    const result = await this.#entrySource!.getReusableEntries(
+      SCHEMA_OWNER_TYPE.documentType,
       docTypeKey,
     );
     this._docTypeEntries = result.data ?? [];
