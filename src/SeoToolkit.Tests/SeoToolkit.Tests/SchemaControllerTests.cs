@@ -20,18 +20,26 @@ namespace SeoToolkit.Tests
     {
         [TestCase(true, "Parent")]
         [TestCase(false, "Child")]
-        public void GetReusableEntries_FollowsTheInheritanceOfTheDocumentType(bool useInheritedValue, string expected)
+        public void GetReusableEntries_ReturnsTheListedSchemas_FollowingInheritance(bool useInheritedValue, string expected)
         {
             var childKey = Guid.NewGuid();
             var parentKey = Guid.NewGuid();
 
+            var childEntry = new SchemaEntryDto { Id = Guid.NewGuid(), SchemaAlias = "organization", DisplayName = "Child" };
+            var parentEntry = new SchemaEntryDto { Id = Guid.NewGuid(), SchemaAlias = "organization", DisplayName = "Parent" };
+            var removedEntry = new SchemaEntryDto { Id = Guid.NewGuid(), SchemaAlias = "organization", DisplayName = "Removed" };
+
             var childSettings = new DocumentTypeSettingsDto { Inheritance = Mock.Of<IContentType>(x => x.Key == parentKey) };
-            childSettings.Fields[new SeoSchemaField()] = new DocumentTypeValueDto { UseInheritedValue = useInheritedValue };
-            var settingsService = Mock.Of<IMetaFieldsSettingsService>(x => x.Get(childKey) == childSettings);
+            childSettings.Fields[new SeoSchemaField()] = new DocumentTypeValueDto { UseInheritedValue = useInheritedValue, Value = new[] { childEntry.Id } };
+            var parentSettings = new DocumentTypeSettingsDto();
+            parentSettings.Fields[new SeoSchemaField()] = new DocumentTypeValueDto { Value = new[] { parentEntry.Id } };
+            var settingsService = Mock.Of<IMetaFieldsSettingsService>(x => x.Get(childKey) == childSettings && x.Get(parentKey) == parentSettings);
 
             var entryService = new Mock<ISchemaEntryService>();
-            entryService.Setup(x => x.GetAll("documentType", childKey)).Returns(new[] { new SchemaEntryDto { SchemaAlias = "organization", DisplayName = "Child" } });
-            entryService.Setup(x => x.GetAll("documentType", parentKey)).Returns(new[] { new SchemaEntryDto { SchemaAlias = "organization", DisplayName = "Parent" } });
+            entryService.Setup(x => x.GetByIds(It.IsAny<IEnumerable<Guid>>()))
+                .Returns((IEnumerable<Guid> ids) => new[] { childEntry, parentEntry, removedEntry }.Where(x => ids.Contains(x.Id)).ToList());
+            entryService.Setup(x => x.GetAll("documentType", childKey)).Returns(new[] { childEntry, removedEntry });
+            entryService.Setup(x => x.GetAll("documentType", parentKey)).Returns(new[] { parentEntry, removedEntry });
 
             var controller = new SchemaController(
                 new SchemaResolverCollection(() => Array.Empty<ISchemaResolver>()),

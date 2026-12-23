@@ -186,14 +186,13 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Controllers
         }
 
         /// <summary>
-        /// Gets the schemas that apply to pages of the document type, following its inheritance.
+        /// Gets the schemas that are listed on the document type, following its inheritance.
         /// </summary>
         private SchemaEntryViewModel[] GetDocumentTypeEntries(Guid documentTypeKey)
         {
-            var sourceKey = _metaFieldsSettingsService.GetFieldSourceKey(documentTypeKey, SeoFieldAliasConstants.Schema);
-            return sourceKey is null
-                ? []
-                : _schemaEntryService.GetAll(SchemaOwnerTypeConstants.DocumentType, sourceKey.Value).Select(MapToViewModel).ToArray();
+            return _metaFieldsSettingsService.GetFieldValue(documentTypeKey, SeoFieldAliasConstants.Schema) is Guid[] ids
+                ? _schemaEntryService.GetByIds(ids).Select(MapToViewModel).ToArray()
+                : [];
         }
 
         private SchemaEntryViewModel MapToViewModel(SchemaEntryDto dto)
