@@ -12,7 +12,9 @@ namespace SeoToolkit.Umbraco.Core.Startup.Migrations
 
         protected override void DefinePlan()
         {
-            To<SitemapInRobotsTxtMigration>("state-1");
+            // The migration of this step moved to the SeoToolkit.Umbraco.RobotsTxt.Core package. Existing sites are already at this state,
+            // so keep it and add new migrations after it.
+            To("state-1");
         }
     }
 }
