@@ -5,6 +5,8 @@ using System.Text;
 using Microsoft.AspNetCore.Http;
 using SeoToolkit.Umbraco.Common.Core.Helpers;
 using SeoToolkit.Umbraco.Common.Core.Services.Domains;
+using SeoToolkit.Umbraco.Common.Core.Services.SeoKeyValueService;
+using SeoToolkit.Umbraco.RobotsTxt.Core.Common.SeoSettings;
 using SeoToolkit.Umbraco.RobotsTxt.Core.Interfaces;
 using SeoToolkit.Umbraco.RobotsTxt.Core.Models.Business;
 using SeoToolkit.Umbraco.RobotsTxt.Core.Notifications;
@@ -19,18 +21,22 @@ namespace SeoToolkit.Umbraco.RobotsTxt.Core.Services
         private readonly IRobotsTxtValidator _robotsTxtValidator;
         private readonly ISeoDomainResolver _seoDomainResolver;
         private readonly IEventAggregator _eventAggregator;
+        private readonly ISeoKeyValueService _seoKeyValueService;
         private readonly IRobotsTxtSitemapProvider _sitemapProvider;
 
+        // The sitemap urls come from the sitemap module, which is a separate package and might not be installed.
         public RobotsTxtService(IRobotsTxtRepository robotsTxtRepository,
             IRobotsTxtValidator robotsTxtValidator,
             ISeoDomainResolver seoDomainResolver,
             IEventAggregator eventAggregator,
+            ISeoKeyValueService seoKeyValueService,
             IRobotsTxtSitemapProvider sitemapProvider = null)
         {
             _robotsTxtRepository = robotsTxtRepository;
             _robotsTxtValidator = robotsTxtValidator;
             _seoDomainResolver = seoDomainResolver;
             _eventAggregator = eventAggregator;
+            _seoKeyValueService = seoKeyValueService;
             _sitemapProvider = sitemapProvider;
         }
 
@@ -52,7 +58,7 @@ namespace SeoToolkit.Umbraco.RobotsTxt.Core.Services
         public string GetContentWithSitemaps(HttpRequest request)
         {
             string[] sitemaps = [];
-            if (_sitemapProvider != null)
+            if (_sitemapProvider != null && IsAutomaticSitemapEnabled())
                 sitemaps = [.. _sitemapProvider.GetSitemapUrls(request)];
 
             var seoDomain = _seoDomainResolver.ResolveSeoDomain(new Uri($"{request.Scheme}://{request.Host}{request.Path}{request.QueryString}"));
@@ -99,6 +105,11 @@ namespace SeoToolkit.Umbraco.RobotsTxt.Core.Services
         public IEnumerable<RobotsTxtValidation> Validate(string content)
         {
             return _robotsTxtValidator.Validate(content);
+        }
+
+        private bool IsAutomaticSitemapEnabled()
+        {
+            return bool.TryParse(_seoKeyValueService.GetValue(AutomaticSitemapInRobotsTxtSeoSetting.SettingKey), out var enabled) && enabled;
         }
     }
 }

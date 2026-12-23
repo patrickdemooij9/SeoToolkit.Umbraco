@@ -31,7 +31,7 @@ Root:
 
 - Aggregated package:
   - `SeoToolkit.Umbraco` (main NuGet package, references all feature packages)
-  - `SeoToolkit.Umbraco.Core` (core connectors/startup/license tree)
+  - `SeoToolkit.Umbraco.Core` (license tree, references the feature `.Core` packages)
 - Shared:
   - `SeoToolkit.Umbraco.Common`
   - `SeoToolkit.Umbraco.Common.Core`
@@ -186,7 +186,7 @@ Representative tests include:
 - `SitemapMiddlewareTests.cs`
 - `RedirectTests.cs`
 - `PageNotFoundFinderTests.cs`
-- `RobotsSitemapProviderTests.cs`
+- `SitemapUrlProviderTests.cs`
 
 ---
 

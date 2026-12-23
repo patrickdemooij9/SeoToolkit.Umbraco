@@ -3,9 +3,7 @@ using Microsoft.AspNetCore.Http.Extensions;
 using Moq;
 using SeoToolkit.Umbraco.Common.Core.Helpers;
 using SeoToolkit.Umbraco.Common.Core.Models.Business;
-using SeoToolkit.Umbraco.Common.Core.Services.SeoKeyValueService;
-using SeoToolkit.Umbraco.Core.Connectors;
-using SeoToolkit.Umbraco.Core.SeoSettings;
+using SeoToolkit.Umbraco.Sitemap.Core.Services;
 using System;
 using System.Linq;
 using System.Web;
@@ -21,7 +19,7 @@ using Umbraco.Cms.Web.Common;
 namespace SeoToolkit.Tests
 {
     [TestFixture]
-    public class RobotsSitemapProviderTests
+    public class SitemapUrlProviderTests
     {
         [Test]
         public void GetSitemapUrls_NoDomains_ReturnsSingleSitemap()
@@ -215,7 +213,7 @@ namespace SeoToolkit.Tests
             Assert.That(urls[0], Is.EqualTo("https://www.frontend.com/sitemap.xml"));
         }
 
-        private (RobotsSitemapProvider Provider, (
+        private (SitemapUrlProvider Provider, (
             Mock<IUmbracoContextFactory> UmbracoFactory,
             Mock<IUmbracoContext> UmbracoContext,
             Mock<IDomainCache> DomainCache,
@@ -225,14 +223,12 @@ namespace SeoToolkit.Tests
             var umbracoContext = new Mock<IUmbracoContext>();
             var domainCache = new Mock<IDomainCache>();
             var seoDomainResolver = new Mock<ISeoDomainResolver>();
-            var keyValueService = new Mock<ISeoKeyValueService>();
 
             umbracoContext.Setup(it => it.Domains).Returns(domainCache.Object);
             umbracoFactory.Setup(it => it.EnsureUmbracoContext())
                 .Returns(new UmbracoContextReference(umbracoContext.Object, true, Mock.Of<IUmbracoContextAccessor>()));
-            keyValueService.Setup(it => it.GetValue(AutomaticSitemapInRobotsTxtSeoSetting.SettingKey)).Returns("true");
 
-            var provider = new RobotsSitemapProvider(umbracoFactory.Object, seoDomainResolver.Object, keyValueService.Object);
+            var provider = new SitemapUrlProvider(umbracoFactory.Object, seoDomainResolver.Object);
 
             return (provider, (umbracoFactory, umbracoContext, domainCache, seoDomainResolver));
         }

@@ -10,6 +10,7 @@ using Umbraco.Extensions;
 using SeoToolkit.Umbraco.Common.Core.Constants;
 using SeoToolkit.Umbraco.Common.Core.Extensions;
 using SeoToolkit.Umbraco.Common.Core.Services.SettingsService;
+using SeoToolkit.Umbraco.RobotsTxt.Core.Common.SeoSettings;
 using SeoToolkit.Umbraco.RobotsTxt.Core.Common.Validators;
 using SeoToolkit.Umbraco.RobotsTxt.Core.Components;
 using SeoToolkit.Umbraco.RobotsTxt.Core.Config;
@@ -50,6 +51,9 @@ namespace SeoToolkit.Umbraco.RobotsTxt.Core.Composers
             builder.Services.AddSingleton<IRobotsTxtRepository, RobotsTxtRepository>();
             builder.Services.AddSingleton<IRobotsTxtService, RobotsTxtService>();
             builder.Services.AddSingleton<IRobotsTxtValidator, DefaultRobotsTxtValidator>();
+
+            builder.WithCollectionBuilder<SeoKeyValueSettingCollectionBuilder>()
+                .Add<AutomaticSitemapInRobotsTxtSeoSetting>();
 
             builder.DashboardDataSources()
                 .Add<RobotsTxtIndexableDataSource>();
