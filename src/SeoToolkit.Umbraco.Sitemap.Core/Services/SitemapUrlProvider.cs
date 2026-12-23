@@ -1,30 +1,23 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Extensions;
 using SeoToolkit.Umbraco.Common.Core.Helpers;
-using SeoToolkit.Umbraco.Common.Core.Services.SeoKeyValueService;
-using SeoToolkit.Umbraco.Core.SeoSettings;
 using SeoToolkit.Umbraco.RobotsTxt.Core.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Core.Web;
 
-namespace SeoToolkit.Umbraco.Core.Connectors
+namespace SeoToolkit.Umbraco.Sitemap.Core.Services
 {
-    public class RobotsSitemapProvider : IRobotsTxtSitemapProvider
+    public class SitemapUrlProvider : IRobotsTxtSitemapProvider
     {
         private readonly IUmbracoContextFactory _umbracoContextFactory;
         private readonly ISeoDomainResolver _seoDomainResolver;
-        private readonly ISeoKeyValueService _seoKeyValueService;
 
-        public RobotsSitemapProvider(IUmbracoContextFactory umbracoContextFactory,
-            ISeoDomainResolver seoDomainResolver,
-            ISeoKeyValueService seoKeyValueService)
+        public SitemapUrlProvider(IUmbracoContextFactory umbracoContextFactory, ISeoDomainResolver seoDomainResolver)
         {
             _umbracoContextFactory = umbracoContextFactory;
             _seoDomainResolver = seoDomainResolver;
-            _seoKeyValueService = seoKeyValueService;
         }
 
         public IEnumerable<string> GetSitemapUrls(HttpRequest request)
@@ -33,11 +26,6 @@ namespace SeoToolkit.Umbraco.Core.Connectors
             var domains = ctx.UmbracoContext.Domains.GetAll(includeWildcards: false).ToArray();
 
             var seoDomain = _seoDomainResolver.ResolveDomain();
-            if (!bool.TryParse(_seoKeyValueService.GetValue(AutomaticSitemapInRobotsTxtSeoSetting.SettingKey), out var result) || !result)
-            {
-                yield break;
-            }
-
             if (seoDomain != null)
             {
                 domains = domains.Where(it => seoDomain.DomainIds.Contains(it.Id)).ToArray();
