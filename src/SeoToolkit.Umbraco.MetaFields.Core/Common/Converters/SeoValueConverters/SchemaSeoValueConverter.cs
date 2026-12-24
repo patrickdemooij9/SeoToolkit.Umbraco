@@ -8,6 +8,7 @@ using SeoToolkit.Umbraco.MetaFields.Core.Interfaces;
 using SeoToolkit.Umbraco.MetaFields.Core.Interfaces.Converters;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.SchemaEditor;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.SchemaEntry.Business;
+using SeoToolkit.Umbraco.MetaFields.Core.Services.DocumentTypeSettings;
 using SeoToolkit.Umbraco.MetaFields.Core.Services.SchemaEntryService;
 using System;
 using System.Collections.Generic;
@@ -22,13 +23,15 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Common.Converters.SeoValueConverter
         private readonly SchemaResolverCollection _schemaResolvers;
         private readonly ISchemaEntryService _schemaEntryService;
         private readonly IBreadcrumbSchemaProvider _breadcrumbSchemaProvider;
+        private readonly IMetaFieldsSettingsService _metaFieldsSettingsService;
         private readonly ILogger<SchemaSeoValueConverter> _logger;
 
-        public SchemaSeoValueConverter(SchemaResolverCollection schemaResolvers, ISchemaEntryService schemaEntryService, IBreadcrumbSchemaProvider breadcrumbSchemaProvider, ILogger<SchemaSeoValueConverter> logger)
+        public SchemaSeoValueConverter(SchemaResolverCollection schemaResolvers, ISchemaEntryService schemaEntryService, IBreadcrumbSchemaProvider breadcrumbSchemaProvider, IMetaFieldsSettingsService metaFieldsSettingsService, ILogger<SchemaSeoValueConverter> logger)
         {
             _schemaResolvers = schemaResolvers;
             _schemaEntryService = schemaEntryService;
             _breadcrumbSchemaProvider = breadcrumbSchemaProvider;
+            _metaFieldsSettingsService = metaFieldsSettingsService;
             _logger = logger;
         }
 
@@ -42,10 +45,12 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Common.Converters.SeoValueConverter
 
             if (currentContent?.ContentType?.Key is Guid docTypeKey)
             {
-                // Only auto-render document type schemas that are enabled for rendering.
-                // Disabled ones remain available to be referenced explicitly on content level.
-                var docTypeEntries = _schemaEntryService.GetAll(SchemaOwnerTypeConstants.DocumentType, docTypeKey)
-                    .Where(entry => entry.RenderAutomatically);
+                // Use the schemas listed on the document type (or the one it inherits from), not all the schemas it
+                // owns: a schema that is removed from the list still exists, because content can reference it.
+                // Listed schemas that are disabled for rendering are only there to be referenced on content level.
+                // That setting means "on every page" for a website schema, so it doesn't hide one that is listed here.
+                var docTypeEntries = ResolveEntries(_metaFieldsSettingsService.GetFieldValue(docTypeKey, fieldAlias))
+                    .Where(entry => entry.RenderAutomatically || entry.OwnerType == SchemaOwnerTypeConstants.Website);
                 allEntries = docTypeEntries.Concat(allEntries);
             }
 

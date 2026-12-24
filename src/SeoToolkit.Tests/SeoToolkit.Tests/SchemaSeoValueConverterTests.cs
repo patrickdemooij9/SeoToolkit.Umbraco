@@ -6,9 +6,13 @@ using SeoToolkit.Umbraco.MetaFields.Core.Common.Converters.EditorConverters;
 using SeoToolkit.Umbraco.MetaFields.Core.Common.Converters.SeoValueConverters;
 using SeoToolkit.Umbraco.MetaFields.Core.Common.SchemaResolvers;
 using SeoToolkit.Umbraco.MetaFields.Core.Interfaces;
+using SeoToolkit.Umbraco.MetaFields.Core.Models.DocumentTypeSettings.Business;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.SchemaEditor;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.SchemaEntry.Business;
+using SeoToolkit.Umbraco.MetaFields.Core.Models.SeoField;
+using SeoToolkit.Umbraco.MetaFields.Core.Services.DocumentTypeSettings;
 using SeoToolkit.Umbraco.MetaFields.Core.Services.SchemaEntryService;
+using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.Web;
 
@@ -17,11 +21,18 @@ namespace SeoToolkit.Tests
     [TestFixture]
     public class SchemaSeoValueConverterTests
     {
+        private readonly Guid _child = Guid.NewGuid();
+        private readonly Guid _parent = Guid.NewGuid();
+        private readonly Guid _grandparent = Guid.NewGuid();
         private SchemaResolverCollection _resolvers = null!;
+        private Mock<IMetaFieldsSettingsService> _settingsService = null!;
+        private List<SchemaEntryDto> _entries = null!;
 
         [SetUp]
         public void SetUp()
         {
+            _settingsService = new Mock<IMetaFieldsSettingsService>();
+            _entries = new List<SchemaEntryDto>();
             var mediaConverter = new UmbracoMediaConverter(Mock.Of<IUmbracoContextFactory>());
             _resolvers = new SchemaResolverCollection(() => new ISchemaResolver[]
             {
@@ -91,15 +102,14 @@ namespace SeoToolkit.Tests
                     .Where(entriesById.ContainsKey)
                     .Select(id => entriesById[id])
                     .ToList());
-            schemaEntryService.Setup(x => x.GetAll("documentType", docTypeKey))
-                .Returns(new[] { autoRenderAddress });
+            SetDocTypeSchemas(docTypeKey, new[] { autoRenderAddressId });
 
             var contentType = new Mock<IPublishedContentType>();
             contentType.Setup(x => x.Key).Returns(docTypeKey);
             var content = new Mock<IPublishedContent>();
             content.Setup(x => x.ContentType).Returns(contentType.Object);
 
-            var converter = new SchemaSeoValueConverter(_resolvers, schemaEntryService.Object, Mock.Of<IBreadcrumbSchemaProvider>(), Mock.Of<ILogger<SchemaSeoValueConverter>>());
+            var converter = new SchemaSeoValueConverter(_resolvers, schemaEntryService.Object, Mock.Of<IBreadcrumbSchemaProvider>(), _settingsService.Object, Mock.Of<ILogger<SchemaSeoValueConverter>>());
 
             var result = (IThing[])converter.Convert(new[] { organizationId }, content.Object, "schema");
 
@@ -146,7 +156,7 @@ namespace SeoToolkit.Tests
             emailProperty.Setup(x => x.GetValue(null, null)).Returns("info@example.com");
             content.Setup(x => x.GetProperty("contactEmail")).Returns(emailProperty.Object);
 
-            var converter = new SchemaSeoValueConverter(_resolvers, schemaEntryService.Object, Mock.Of<IBreadcrumbSchemaProvider>(), Mock.Of<ILogger<SchemaSeoValueConverter>>());
+            var converter = new SchemaSeoValueConverter(_resolvers, schemaEntryService.Object, Mock.Of<IBreadcrumbSchemaProvider>(), Mock.Of<IMetaFieldsSettingsService>(), Mock.Of<ILogger<SchemaSeoValueConverter>>());
 
             var result = (IThing[])converter.Convert(new[] { organizationId }, content.Object, "schema");
 
@@ -172,13 +182,139 @@ namespace SeoToolkit.Tests
             var breadcrumbProvider = new Mock<IBreadcrumbSchemaProvider>();
             breadcrumbProvider.Setup(x => x.Get(content)).Returns(breadcrumb);
 
-            var converter = new SchemaSeoValueConverter(_resolvers, schemaEntryService.Object, breadcrumbProvider.Object, Mock.Of<ILogger<SchemaSeoValueConverter>>());
+            var converter = new SchemaSeoValueConverter(_resolvers, schemaEntryService.Object, breadcrumbProvider.Object, Mock.Of<IMetaFieldsSettingsService>(), Mock.Of<ILogger<SchemaSeoValueConverter>>());
 
             var result = (IThing[])converter.Convert(new[] { organizationId }, content, "schema");
 
             Assert.That(result, Has.Length.EqualTo(2));
             Assert.That(result[0], Is.InstanceOf<Organization>());
             Assert.That(result[1], Is.SameAs(breadcrumb));
+        }
+
+        [Test]
+        public void Convert_UsesOwnDocTypeSchemas_WhenTheSchemaFieldIsNotInherited()
+        {
+            SetDocTypeSchemas(_child, AddEntry("Child", _child), inheritsFrom: _parent, useInheritedValue: false);
+            SetDocTypeSchemas(_parent, AddEntry("Parent", _parent));
+
+            Assert.That(RenderedNames(_child), Is.EqualTo(new[] { "Child" }));
+        }
+
+        [Test]
+        public void Convert_UsesOnlyTheParentDocTypeSchemas_WhenTheSchemaFieldIsInherited()
+        {
+            // The child's own schemas stay in its settings, but must not render while it inherits.
+            SetDocTypeSchemas(_child, AddEntry("Child", _child), inheritsFrom: _parent);
+            SetDocTypeSchemas(_parent, AddEntry("Parent", _parent));
+
+            Assert.That(RenderedNames(_child), Is.EqualTo(new[] { "Parent" }));
+        }
+
+        [Test]
+        public void Convert_FollowsMultipleLevelsOfInheritance()
+        {
+            SetDocTypeSchemas(_child, AddEntry("Child", _child), inheritsFrom: _parent);
+            SetDocTypeSchemas(_parent, AddEntry("Parent", _parent), inheritsFrom: _grandparent);
+            SetDocTypeSchemas(_grandparent, AddEntry("Grandparent", _grandparent));
+
+            Assert.That(RenderedNames(_child), Is.EqualTo(new[] { "Grandparent" }));
+        }
+
+        [Test]
+        public void Convert_UsesOwnDocTypeSchemas_WhenTheInheritedDocTypeNoLongerExists()
+        {
+            SetDocTypeSchemas(_child, AddEntry("Child", _child), inheritsFrom: null, useInheritedValue: true);
+
+            Assert.That(RenderedNames(_child), Is.EqualTo(new[] { "Child" }));
+        }
+
+        [Test]
+        public void Convert_RendersNoDocTypeSchemas_WhenTheInheritanceLoops()
+        {
+            SetDocTypeSchemas(_child, AddEntry("Child", _child), inheritsFrom: _parent);
+            SetDocTypeSchemas(_parent, AddEntry("Parent", _parent), inheritsFrom: _child);
+
+            Assert.That(RenderedNames(_child), Is.Empty);
+        }
+
+        [Test]
+        public void Convert_DoesNotRenderSchemasRemovedFromTheDocType()
+        {
+            AddEntry("Removed", _child);
+            SetDocTypeSchemas(_child, AddEntry("Kept", _child));
+
+            Assert.That(RenderedNames(_child), Is.EqualTo(new[] { "Kept" }));
+        }
+
+        [Test]
+        public void Convert_StillRendersARemovedDocTypeSchema_WhenTheContentReferencesIt()
+        {
+            var removed = AddEntry("Removed", _child);
+            SetDocTypeSchemas(_child, Array.Empty<Guid>());
+
+            Assert.That(RenderedNames(_child, removed), Is.EqualTo(new[] { "Removed" }));
+        }
+
+        [Test]
+        public void Convert_DoesNotRenderListedDocTypeSchemas_ThatAreDisabledForRendering()
+        {
+            SetDocTypeSchemas(_child, AddEntry("Child", _child, renderAutomatically: false));
+
+            Assert.That(RenderedNames(_child), Is.Empty);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Convert_RendersAWebsiteSchemaListedOnTheDocTypeOnce(bool renderAutomatically)
+        {
+            SetDocTypeSchemas(_child, AddEntry("Website", Guid.Empty, renderAutomatically, ownerType: "website"));
+
+            Assert.That(RenderedNames(_child), Is.EqualTo(new[] { "Website" }));
+        }
+
+        private Guid[] AddEntry(string name, Guid ownerKey, bool renderAutomatically = true, string ownerType = "documentType")
+        {
+            var entry = new SchemaEntryDto
+            {
+                Id = Guid.NewGuid(),
+                OwnerType = ownerType,
+                OwnerKey = ownerKey,
+                SchemaAlias = "organization",
+                RenderAutomatically = renderAutomatically,
+                Properties = new() { ["name"] = new SchemaPropertyValue { Value = name } }
+            };
+            _entries.Add(entry);
+            return new[] { entry.Id };
+        }
+
+        private void SetDocTypeSchemas(Guid key, Guid[] schemas, Guid? inheritsFrom = null, bool? useInheritedValue = null)
+        {
+            var settings = new DocumentTypeSettingsDto
+            {
+                Inheritance = inheritsFrom is null ? null : Mock.Of<IContentType>(x => x.Key == inheritsFrom.Value)
+            };
+            settings.Fields[new SeoSchemaField()] = new DocumentTypeValueDto
+            {
+                UseInheritedValue = useInheritedValue ?? inheritsFrom.HasValue,
+                Value = schemas
+            };
+            _settingsService.Setup(x => x.Get(key)).Returns(settings);
+        }
+
+        private string[] RenderedNames(Guid docTypeKey, Guid[]? contentSchemas = null)
+        {
+            var schemaEntryService = new Mock<ISchemaEntryService>();
+            schemaEntryService.Setup(x => x.GetByIds(It.IsAny<IEnumerable<Guid>>()))
+                .Returns((IEnumerable<Guid> ids) => ids.Select(id => _entries.Single(x => x.Id == id)).ToList());
+            schemaEntryService.Setup(x => x.GetAll(It.IsAny<string>(), It.IsAny<Guid>()))
+                .Returns((string ownerType, Guid ownerKey) => _entries.Where(x => x.OwnerType == ownerType && x.OwnerKey == ownerKey).ToList());
+
+            var contentType = Mock.Of<IPublishedContentType>(x => x.Key == docTypeKey);
+            var content = Mock.Of<IPublishedContent>(x => x.ContentType == contentType);
+            var converter = new SchemaSeoValueConverter(_resolvers, schemaEntryService.Object, Mock.Of<IBreadcrumbSchemaProvider>(), _settingsService.Object, Mock.Of<ILogger<SchemaSeoValueConverter>>());
+
+            var result = (IThing[])converter.Convert(contentSchemas ?? Array.Empty<Guid>(), content, "schema");
+            return result.Cast<Organization>().Select(x => x.Name.Single()).ToArray();
         }
     }
 }
