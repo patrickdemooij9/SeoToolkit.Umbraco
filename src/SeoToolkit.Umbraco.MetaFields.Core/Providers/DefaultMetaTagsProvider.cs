@@ -64,7 +64,6 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Providers
                 _eventAggregator.Publish(new BeforeMetaTagsNotification(content, metaTags));
 
                 var contentType = _contentTypeService.Get(content.ContentType.Key);
-                var settings = _documentTypeSettingsService.Get(content.ContentType.Key);
                 if (_seoSettingsService.IsEnabled(contentType) != true)
                     return null;
                 var userValues = includeUserValues ? _seoValueService.GetUserValues(content.Key) : null;
@@ -83,24 +82,8 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Providers
                     }
                     var isUserValue = intermediateObject is not null;
 
-                    if (intermediateObject is null && it.AllowDocumentTypeFallback && settings != null)
-                    {
-                        var documentTypeValue = settings.Get(it.Alias);
-                        if (documentTypeValue != null && documentTypeValue.UseInheritedValue)
-                        {
-                            var inheritance = settings.Inheritance;
-                            while (inheritance != null)
-                            {
-                                var inheritedSettings = _documentTypeSettingsService.Get(inheritance.Key);
-                                documentTypeValue = inheritedSettings?.Get(it.Alias);
-                                if (documentTypeValue != null && documentTypeValue.UseInheritedValue)
-                                    inheritance = inheritedSettings.Inheritance;
-                                else
-                                    break;
-                            }
-                        }
-                        intermediateObject = documentTypeValue?.Value;
-                    }
+                    if (intermediateObject is null && it.AllowDocumentTypeFallback)
+                        intermediateObject = _documentTypeSettingsService.GetFieldValue(content.ContentType.Key, it.Alias);
 
                     // For fields that don't fall back to the document type, still run the value
                     // converter on the field's own (possibly empty) value. This lets converters that

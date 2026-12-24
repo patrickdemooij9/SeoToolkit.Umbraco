@@ -2,10 +2,12 @@ using Microsoft.AspNetCore.Mvc;
 using SeoToolkit.Umbraco.Common.Core.Controllers;
 using SeoToolkit.Umbraco.MetaFields.Core.Collections;
 using SeoToolkit.Umbraco.MetaFields.Core.Common.SchemaResolvers;
+using SeoToolkit.Umbraco.MetaFields.Core.Constants;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.SchemaEditor;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.SchemaEntry.Business;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.SchemaEntry.PostModels;
 using SeoToolkit.Umbraco.MetaFields.Core.Models.SchemaEntry.ViewModels;
+using SeoToolkit.Umbraco.MetaFields.Core.Services.DocumentTypeSettings;
 using SeoToolkit.Umbraco.MetaFields.Core.Services.SchemaEntryService;
 using System;
 using System.Collections.Generic;
@@ -31,13 +33,15 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Controllers
         private readonly ISchemaEntryService _schemaEntryService;
         private readonly IUmbracoContextFactory _umbracoContextFactory;
         private readonly IContentTypeService _contentTypeService;
+        private readonly IMetaFieldsSettingsService _metaFieldsSettingsService;
 
-        public SchemaController(SchemaResolverCollection schemaResolvers, ISchemaEntryService schemaEntryService, IUmbracoContextFactory umbracoContextFactory, IContentTypeService contentTypeService)
+        public SchemaController(SchemaResolverCollection schemaResolvers, ISchemaEntryService schemaEntryService, IUmbracoContextFactory umbracoContextFactory, IContentTypeService contentTypeService, IMetaFieldsSettingsService metaFieldsSettingsService)
         {
             _schemaResolvers = schemaResolvers;
             _schemaEntryService = schemaEntryService;
             _umbracoContextFactory = umbracoContextFactory;
             _contentTypeService = contentTypeService;
+            _metaFieldsSettingsService = metaFieldsSettingsService;
         }
 
         [HttpGet("types")]
@@ -114,16 +118,18 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Controllers
         [ProducesResponseType(typeof(SchemaEntryViewModel[]), 200)]
         public IActionResult GetReusableEntries(string ownerType, Guid ownerKey)
         {
-            if (ownerType == "content")
+            if (ownerType == SchemaOwnerTypeConstants.Content)
             {
                 using var ctx = _umbracoContextFactory.EnsureUmbracoContext();
                 var content = ctx.UmbracoContext.Content.GetById(true, ownerKey);
                 if (content is null)
                     return Ok(Array.Empty<SchemaEntryViewModel>());
 
-                var docTypeEntries = _schemaEntryService.GetAll("documentType", content.ContentType.Key);
-                return Ok(docTypeEntries.Select(MapToViewModel).ToArray());
+                return Ok(GetDocumentTypeEntries(content.ContentType.Key));
             }
+
+            if (ownerType == SchemaOwnerTypeConstants.DocumentType)
+                return Ok(GetDocumentTypeEntries(ownerKey));
 
             var entries = _schemaEntryService.GetAll(ownerType, ownerKey);
             return Ok(entries.Select(MapToViewModel).ToArray());
@@ -177,6 +183,16 @@ namespace SeoToolkit.Umbraco.MetaFields.Core.Controllers
 
             _schemaEntryService.Delete(id);
             return Ok();
+        }
+
+        /// <summary>
+        /// Gets the schemas that are listed on the document type, following its inheritance.
+        /// </summary>
+        private SchemaEntryViewModel[] GetDocumentTypeEntries(Guid documentTypeKey)
+        {
+            return _metaFieldsSettingsService.GetFieldValue(documentTypeKey, SeoFieldAliasConstants.Schema) is Guid[] ids
+                ? _schemaEntryService.GetByIds(ids).Select(MapToViewModel).ToArray()
+                : [];
         }
 
         private SchemaEntryViewModel MapToViewModel(SchemaEntryDto dto)

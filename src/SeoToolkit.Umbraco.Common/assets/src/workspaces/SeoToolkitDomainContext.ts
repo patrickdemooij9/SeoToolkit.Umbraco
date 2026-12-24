@@ -13,6 +13,7 @@ import { SeoToolkitDomainRepository } from "../repositories/SeoToolkitDomainRepo
 import { UMB_ACTION_EVENT_CONTEXT } from "@umbraco-cms/backoffice/action";
 import { UmbRequestReloadChildrenOfEntityEvent } from "@umbraco-cms/backoffice/entity-action";
 import { UMB_NOTIFICATION_CONTEXT } from "@umbraco-cms/backoffice/notification";
+import { SEOTOOLKIT_DOMAINS_OVERVIEW_PATH } from "../constants/seoToolkitConstants";
 
 export default class SeoToolkitDomainContext
   extends UmbContextBase
@@ -130,7 +131,8 @@ export default class SeoToolkitDomainContext
   }
 
   async delete() {
-    await new SeoToolkitDomainRepository(this).delete(this.#domain.getValue().id!);
+    const { error } = await new SeoToolkitDomainRepository(this).delete(this.#domain.getValue().id!);
+    if (error) return;
 
     const actionEventContext = await this.getContext(UMB_ACTION_EVENT_CONTEXT);
     if (!actionEventContext) throw new Error('Action Event Context is not available');
@@ -140,7 +142,7 @@ export default class SeoToolkitDomainContext
       entityType: 'seoToolkit-domain-root',
     }));
 
-    history.replaceState(null, '', '/umbraco/section/SeoToolkit/workspace/seoToolkit-domain-root/edit/ab248b43-9757-432a-9821-22f9eeb513e7');
+    history.replaceState(null, '', SEOTOOLKIT_DOMAINS_OVERVIEW_PATH);
   }
 
   updateDomain(domain: Partial<SeoDomainCollection>) {

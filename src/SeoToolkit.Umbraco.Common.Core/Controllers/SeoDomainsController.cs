@@ -26,6 +26,13 @@ namespace SeoToolkit.Umbraco.Common.Core.Controllers
             _seoTreeSections = seoTreeSections;
         }
 
+        [HttpGet("getAll")]
+        [ProducesResponseType(typeof(SeoDomainCollection[]), 200)]
+        public IActionResult GetAll()
+        {
+            return Ok(_seoDomainsService.GetAll());
+        }
+
         [HttpGet("get")]
         [ProducesResponseType(typeof(SeoDomainCollection), 200)]
         public IActionResult Get(Guid domainId)
