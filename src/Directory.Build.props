@@ -10,18 +10,18 @@
       nothing about what ships.
     -->
     <DefaultItemExcludes>$(DefaultItemExcludes);assets/**</DefaultItemExcludes>
-    <SeoToolkitVersionCommon>8.0.0</SeoToolkitVersionCommon>
-    <SeoToolkitVersionMetaFields>8.0.0</SeoToolkitVersionMetaFields>
-    <SeoToolkitVersionNotFound>8.0.0</SeoToolkitVersionNotFound>
-    <SeoToolkitVersionRedirects>8.0.0</SeoToolkitVersionRedirects>
-    <SeoToolkitVersionRobotsTxt>8.0.0</SeoToolkitVersionRobotsTxt>
-    <SeoToolkitVersionScriptManager>8.0.0</SeoToolkitVersionScriptManager>
-    <SeoToolkitVersionSiteAudit>8.0.0</SeoToolkitVersionSiteAudit>
-    <SeoToolkitVersionSitemap>8.0.0</SeoToolkitVersionSitemap>
-    <SeoToolkitVersionCore>8.0.0</SeoToolkitVersionCore>
-    <SeoToolkitVersionPackage>8.0.0</SeoToolkitVersionPackage>
+    <SeoToolkitVersionCommon>8.1.0</SeoToolkitVersionCommon>
+    <SeoToolkitVersionMetaFields>8.1.0</SeoToolkitVersionMetaFields>
+    <SeoToolkitVersionNotFound>8.1.0</SeoToolkitVersionNotFound>
+    <SeoToolkitVersionRedirects>8.1.0</SeoToolkitVersionRedirects>
+    <SeoToolkitVersionRobotsTxt>8.1.0</SeoToolkitVersionRobotsTxt>
+    <SeoToolkitVersionScriptManager>8.1.0</SeoToolkitVersionScriptManager>
+    <SeoToolkitVersionSiteAudit>8.1.0</SeoToolkitVersionSiteAudit>
+    <SeoToolkitVersionSitemap>8.1.0</SeoToolkitVersionSitemap>
+    <SeoToolkitVersionCore>8.1.0</SeoToolkitVersionCore>
+    <SeoToolkitVersionPackage>8.1.0</SeoToolkitVersionPackage>
 	<SeoToolkitVersionUsync>3.0.0</SeoToolkitVersionUsync>
-	<SeoToolkitVersionDeploy>3.0.0</SeoToolkitVersionDeploy>
+	<SeoToolkitVersionDeploy>3.1.0</SeoToolkitVersionDeploy>
 	<SeoToolkitVersionAICore>3.0.0</SeoToolkitVersionAICore>
 	<SeoToolkitVersionAIIntegration>3.0.0</SeoToolkitVersionAIIntegration>
 
